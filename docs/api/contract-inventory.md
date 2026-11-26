@@ -1,6 +1,6 @@
 # FGN Academy Integration Contract Inventory
 
-**Inventory version:** `2026-10-10.1` (previous: `2026-10-01.2`)
+**Inventory version:** `2026-11-26.1` (previous: `2026-10-10.1`)
 **Source of truth:** deployed edge-function handlers and the live `learning_sources` registry, read 2026-09-30.
 **Precedence:** where any other document disagrees with this file, this file wins. Guides must be updated to match — not the other way round.
 
@@ -54,7 +54,7 @@ Note: inbound webhooks return HTTP **200** even when the inner dispatch returned
 
 | Event | `credential_type` | `credential_type_key` | Idempotency key |
 |---|---|---|---|
-| `achievement.earned` / `enrollment.completed` | `badge` | `<slug>_achievement` | `(passport_id, external_reference_id=achievement_id, credential_type_key)` |
+| `achievement.earned` / `enrollment.completed` | `badge` | `<slug>_achievement` | `(passport_id, external_reference_id=achievement_id)` |
 | `evidence.approved` | **disabled** — `501 { error: "not_enabled" }` on both receivers; nothing issued | — | — |
 | `challenge.completed` | — (forwarded to `sync-challenge-completion`) | set by that function | per-challenge completion logic |
 
@@ -134,7 +134,7 @@ Repeated delivery (same source + event + delivery id; enforced by a unique index
 - Missing/invalid signature (non-strict source): `quarantined`. Never creates evidence, links identity, updates progress or replays. Strict sources: 401; strict + missing secret: 503.
 - `evidence.approved` (Decision 4): signed deliveries only → one `supporting_evidence` record, no credential, no XP.
 - Identity-link replay requires partner-verified (`external_id`) or admin (`manual`) linkage; email-only matches do not replay.
-- Credential idempotency now applies to every source: unique `(passport_id, external_reference_id, credential_type_key)`.
+- Credential idempotency applies to every source: unique `(passport_id, external_reference_id)` for every non-null external reference, including legacy rows whose `credential_type_key` is null. Duplicate ingestion returns the existing credential without another insert or issuance webhook.
 - Inactive sources (e.g. `bbw`) receive 404 and are excluded from integration health; historical rows retained.
 
 

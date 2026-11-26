@@ -1053,6 +1053,39 @@ export type Database = {
           },
         ]
       }
+      credential_id_archives: {
+        Row: {
+          archived_at: string
+          canonical_credential_id: string | null
+          external_reference_id: string | null
+          original_created_at: string
+          passport_id: string
+          reason: string
+          removed_credential_id: string
+          title: string
+        }
+        Insert: {
+          archived_at?: string
+          canonical_credential_id?: string | null
+          external_reference_id?: string | null
+          original_created_at: string
+          passport_id: string
+          reason: string
+          removed_credential_id: string
+          title: string
+        }
+        Update: {
+          archived_at?: string
+          canonical_credential_id?: string | null
+          external_reference_id?: string | null
+          original_created_at?: string
+          passport_id?: string
+          reason?: string
+          removed_credential_id?: string
+          title?: string
+        }
+        Relationships: []
+      }
       credential_types: {
         Row: {
           accent_color: string
@@ -3926,6 +3959,7 @@ export type Database = {
       }
       skill_passport: {
         Row: {
+          allow_recruiter_messages: boolean
           created_at: string
           id: string
           is_public: boolean
@@ -3935,6 +3969,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          allow_recruiter_messages?: boolean
           created_at?: string
           id?: string
           is_public?: boolean
@@ -3944,6 +3979,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          allow_recruiter_messages?: boolean
           created_at?: string
           id?: string
           is_public?: boolean

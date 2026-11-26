@@ -169,3 +169,13 @@ implementation of the Evidence + Skills model awaits an explicit build instructi
 - [x] Retry list starts on add instead of every-2-minute checks (daily safety net only)
 - [x] AI tutor settings kept for 5 minutes; admin badges refresh every 5 minutes
 - [x] Breakroom integration retired: check stopped, functions and keys removed, all Breakroom screens and help text removed (past records kept)
+
+## SimRecruiter V1 — Step 1 credential and consent foundation (2026-11-26)
+- [x] Capture before-state; consolidate three duplicate credential pairs and archive removed IDs
+- [x] Correct FS25 Bronze and CS Bronze game titles only where source records support them; remove smoke-test credential; leave seven empty skills lists empty
+- [x] Enforce one credential per passport + external result reference, including legacy rows; partner, SCORM, challenge and internal ingestion skip duplicates
+- [x] Reset all passports private; add recruiter-messaging opt-in default off and force it off when sharing turns off
+- [x] Replace username-bearing share links with opaque random links; do not build record endpoint, SEE delivery, or messaging
+- [x] Verify before/after credentials and switches; report remaining Darcy decisions
+- [ ] Later steps: Darcy supplies stable SEE experience IDs/mappings and evidence-backed partner/lobby provenance, and approves record/message wording through /approvals
+- Verification: duplicate insert refused and temporary row removed; consent transitions passed; link-generator and safe-redirect tests passed. The stale preview module prevented a valid browser Share-button check.

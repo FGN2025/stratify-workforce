@@ -620,9 +620,24 @@ Deno.serve(async (req) => {
             .single();
 
           if (credentialError) {
-            console.error('[sync-challenge-completion] credential insert failed', credentialError);
+            if ((credentialError as { code?: string }).code === '23505') {
+              const { data: duplicateCredential } = await supabase
+                .from('skill_credentials')
+                .select('id, title, external_reference_id, metadata, created_at')
+                .eq('passport_id', passport.id)
+                .eq('external_reference_id', completionRefId)
+                .maybeSingle();
+              credential = duplicateCredential;
+              console.log('[sync-challenge-completion] duplicate credential skipped', {
+                completion_id: completion.id,
+                credential_id: duplicateCredential?.id ?? null,
+              });
+            } else {
+              console.error('[sync-challenge-completion] credential insert failed', credentialError);
+            }
+          } else {
+            credential = issuedCredential;
           }
-          credential = issuedCredential;
         }
       }
     }

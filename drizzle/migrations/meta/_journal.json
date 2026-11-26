@@ -57,6 +57,27 @@
       "when": 1794077272778,
       "tag": "0007_wake_replay_queue_on_enqueue",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795737043935,
+      "tag": "0008_simrecruiter_step1_consent_and_credential_archive",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795737060317,
+      "tag": "0009_skill_credentials_passport_external_result_unique",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795737343827,
+      "tag": "0010_internal_credential_ingestion_skip_duplicates",
+      "breakpoints": true
     }
   ]
 }

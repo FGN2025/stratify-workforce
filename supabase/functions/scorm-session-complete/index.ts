@@ -246,27 +246,34 @@ Deno.serve(async (req) => {
         attempts: 1,
         score: p.score_raw,
       });
-      if (credInsErr)
-        return json(500, { error: 'credential insert failed', detail: credInsErr.message });
-      credentialIssued = true;
+      if (credInsErr) {
+        if ((credInsErr as { code?: string }).code !== '23505') {
+          return json(500, { error: 'credential insert failed', detail: credInsErr.message });
+        }
+        // Another delivery won the race for this external result. Keep the
+        // existing credential and do not repeat the first-pass points grant.
+        credentialIssued = true;
+      } else {
+        credentialIssued = true;
 
-      // First-pass XP grant.
-      if (xpReward > 0) {
-        const eventKey = `scorm:first-pass:${p.course_id}:${userId}`;
-        const { error: ptsErr } = await admin.from('user_points').upsert({
-          user_id: userId,
-          points_type: 'xp',
-          amount: xpReward,
-          source_type: 'course',
-          source_id: p.course_id,
-          description: `SCORM course completion: ${course.title}`,
-          event_key: eventKey,
-        }, { onConflict: 'user_id,event_key', ignoreDuplicates: true });
-        if (ptsErr) {
-          // Log but don't fail the request — credential is the durable record.
-          console.error('user_points insert failed', ptsErr);
-        } else {
-          pointsGranted = xpReward;
+        // First-pass XP grant.
+        if (xpReward > 0) {
+          const eventKey = `scorm:first-pass:${p.course_id}:${userId}`;
+          const { error: ptsErr } = await admin.from('user_points').upsert({
+            user_id: userId,
+            points_type: 'xp',
+            amount: xpReward,
+            source_type: 'course',
+            source_id: p.course_id,
+            description: `SCORM course completion: ${course.title}`,
+            event_key: eventKey,
+          }, { onConflict: 'user_id,event_key', ignoreDuplicates: true });
+          if (ptsErr) {
+            // Log but don't fail the request — credential is the durable record.
+            console.error('user_points insert failed', ptsErr);
+          } else {
+            pointsGranted = xpReward;
+          }
         }
       }
     }

@@ -33,6 +33,7 @@ import {
 } from 'lucide-react';
 import { useCareerReadiness } from '@/hooks/useCareerReadiness';
 import { useCareerPaths } from '@/hooks/useCareerPaths';
+import { createOpaquePassportSlug } from '@/lib/passport-sharing';
 import { Progress } from '@/components/ui/progress';
 import { useState } from 'react';
 import { ATS_RESOURCES } from '@/config/simResources';
@@ -104,13 +105,15 @@ const Profile = () => {
 
       let slug = passport.public_url_slug;
 
-      // Generate slug if missing or not public
+      // Rotate to an opaque link whenever sharing is enabled. This retires
+      // legacy username-bearing slugs and invalidates a previously private link.
       if (!slug || !passport.is_public) {
-        slug = slug || `${(profile?.username || 'operator').toLowerCase().replace(/\s+/g, '-')}-${Date.now().toString(36)}`;
-        await supabase
+        slug = createOpaquePassportSlug();
+        const { error: updateError } = await supabase
           .from('skill_passport')
           .update({ is_public: true, public_url_slug: slug })
           .eq('id', passport.id);
+        if (updateError) throw updateError;
       }
 
       const shareUrl = `${window.location.origin}/passport/${slug}`;

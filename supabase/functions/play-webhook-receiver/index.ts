@@ -240,7 +240,6 @@ export async function handleAchievementEarned(
         .select('id')
         .eq('passport_id', passportId)
         .eq('external_reference_id', externalRef)
-        .eq('credential_type_key', 'play_achievement')
         .maybeSingle();
       return {
         status: 200,
@@ -359,7 +358,6 @@ export async function handleEvidenceApproved(
         .select('id')
         .eq('passport_id', passportId)
         .eq('external_reference_id', externalRef)
-        .eq('credential_type_key', 'play_evidence')
         .maybeSingle();
       return {
         status: 200,

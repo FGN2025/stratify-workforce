@@ -734,7 +734,27 @@ Deno.serve(async (req) => {
           .select()
           .single();
 
-        if (credError) throw credError;
+        if (credError) {
+          if ((credError as { code?: string }).code === '23505' && body.external_reference_id) {
+            const { data: existingCredential } = await supabase
+              .from('skill_credentials')
+              .select('*')
+              .eq('passport_id', passport!.id)
+              .eq('external_reference_id', body.external_reference_id)
+              .maybeSingle();
+
+            return new Response(
+              JSON.stringify({
+                success: true,
+                duplicate: true,
+                credential: existingCredential ?? null,
+                verification_url: `${supabaseUrl}/functions/v1/credential-api/credentials/verify`,
+              }),
+              { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+            );
+          }
+          throw credError;
+        }
 
         // Fire webhook asynchronously
         dispatchWebhook(supabase, 'credential.issued', {

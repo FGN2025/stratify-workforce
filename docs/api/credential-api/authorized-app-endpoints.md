@@ -66,6 +66,10 @@ Content-Type: application/json
 }
 ```
 
+### Duplicate deliveries
+
+When `external_reference_id` is supplied, a Passport can contain only one credential for that external result. Repeating the same delivery returns HTTP 200 with `success: true`, `duplicate: true`, and the existing credential. No second credential or issuance webhook is created.
+
 ### Errors
 
 | Status | Error                                      | Description                                  |
