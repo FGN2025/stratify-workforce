@@ -13,6 +13,7 @@ const GAME_TITLES = [
   "House_Flipper",
   "House_Flipper_2",
   "Electrician_Sim",
+  "SEE_SIM",
 ] as const;
 
 export default defineTool({

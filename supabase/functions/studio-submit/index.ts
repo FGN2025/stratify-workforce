@@ -170,7 +170,7 @@ async function validatePackage(zipBytes: Uint8Array): Promise<{ summary: Manifes
 
 const GAME_TITLES = new Set([
   'ATS', 'Farming_Sim', 'Construction_Sim', 'Mechanic_Sim', 'Fiber_Tech',
-  'Roadcraft', 'MSFS_2024', 'House_Flipper', 'House_Flipper_2', 'Electrician_Sim',
+  'Roadcraft', 'MSFS_2024', 'House_Flipper', 'House_Flipper_2', 'Electrician_Sim', 'SEE_SIM',
 ]);
 
 Deno.serve(async (req) => {
@@ -274,6 +274,7 @@ Deno.serve(async (req) => {
               description: submission.description,
               game_title: gameTitle,
               is_active: false, // draft: inactive until publication-readiness checks pass
+              metadata: submission.application_key ? { applicationSlug: submission.application_key } : {},
             })
             .select('id')
             .single();

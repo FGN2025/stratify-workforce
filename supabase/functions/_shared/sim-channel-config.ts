@@ -13,7 +13,8 @@ export type GameTitle =
   | 'MSFS_2024'
   | 'House_Flipper'
   | 'House_Flipper_2'
-  | 'Electrician_Sim';
+  | 'Electrician_Sim'
+  | 'SEE_SIM';
 
 export interface SimChannelConfig {
   name: string;
@@ -31,4 +32,5 @@ export const SIM_CHANNEL_CONFIG: Record<GameTitle, SimChannelConfig> = {
   House_Flipper:    { name: 'House Flipper',                   accentColor: '#EC4899' },
   House_Flipper_2:  { name: 'House Flipper 2',                 accentColor: '#EC4899' },
   Electrician_Sim:  { name: 'Electrician Simulator',           accentColor: '#FACC15' },
+  SEE_SIM:          { name: 'SEE SIM',                         accentColor: '#EF4444' },
 };

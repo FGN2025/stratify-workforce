@@ -20,6 +20,7 @@ import {
   Map as MapIcon,
   Plane,
   Zap,
+  Gauge,
 } from 'lucide-react';
 import type { Database } from '@/integrations/supabase/types';
 
@@ -37,6 +38,7 @@ const gameIcons: Record<GameTitle, React.ReactNode> = {
   House_Flipper: <HardHat className="h-6 w-6" />,
   House_Flipper_2: <HardHat className="h-6 w-6" />,
   Electrician_Sim: <Zap className="h-6 w-6" />,
+  SEE_SIM: <Gauge className="h-6 w-6" />,
 };
 
 const gameLabels: Record<GameTitle, string> = {
@@ -50,6 +52,7 @@ const gameLabels: Record<GameTitle, string> = {
   House_Flipper: 'House Flipper',
   House_Flipper_2: 'House Flipper 2',
   Electrician_Sim: 'Electrician Simulator',
+  SEE_SIM: 'SEE SIM',
 };
 
 export function SimGamesManager() {

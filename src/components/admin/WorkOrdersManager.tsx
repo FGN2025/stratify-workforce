@@ -83,6 +83,7 @@ const GAME_LABELS: Record<GameTitle, string> = {
   House_Flipper: 'House Flipper',
   House_Flipper_2: 'House Flipper 2',
   Electrician_Sim: 'Electrician Simulator',
+  SEE_SIM: 'SEE SIM',
 };
 
 const DIFFICULTY_COLORS: Record<WorkOrderDifficulty, string> = {

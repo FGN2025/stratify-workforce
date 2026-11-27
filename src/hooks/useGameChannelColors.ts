@@ -13,6 +13,7 @@ const DEFAULT_COLORS: Record<GameTitle, string> = {
   House_Flipper: '#EC4899',
   House_Flipper_2: '#EC4899',
   Electrician_Sim: '#FACC15',
+  SEE_SIM: '#EF4444',
 };
 
 export function useGameChannelColors() {

@@ -44,6 +44,7 @@ import {
   Users,
   Plane,
   Zap,
+  Gauge,
 } from 'lucide-react';
 import { useAllSimResources, useSimResourceMutations, type SimResource, type SimResourceInsert } from '@/hooks/useSimResources';
 import { useGameChannelColors, GAME_DEFAULT_COLORS } from '@/hooks/useGameChannelColors';
@@ -63,6 +64,7 @@ const GAME_CONFIG: Record<GameTitle, { title: string; icon: React.ElementType; d
   House_Flipper: { title: 'House Flipper', icon: HardHat, defaultColor: '#EC4899' },
   House_Flipper_2: { title: 'House Flipper 2', icon: HardHat, defaultColor: '#EC4899' },
   Electrician_Sim: { title: 'Electrician Simulator', icon: Zap, defaultColor: '#FACC15' },
+  SEE_SIM: { title: 'SEE SIM', icon: Gauge, defaultColor: '#EF4444' },
 };
 
 const ICON_MAP: Record<string, React.ElementType> = {

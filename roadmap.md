@@ -181,6 +181,9 @@ implementation of the Evidence + Skills model awaits an explicit build instructi
 - Verification: duplicate insert refused and temporary row removed; consent transitions passed; link-generator and safe-redirect tests passed. The stale preview module prevented a valid browser Share-button check.
 
 ## Pre-Step 2 tasks (2026-11-27)
-- [ ] Submit 3 inactive Work Orders via Academy's `studio-submit` path using an Academy-issued short-lived Studio token (`Black Mountain Challenge`, `Patterson Lake Challenge` in Motorsports & Vehicle Dynamics; `Precision Planting` in Agriculture) with empty skills; report industry keys + submission/Work Order IDs after Darcy approves (awaiting simulator confirmation for Motorsports & Precision Planting)
+- [ ] Three SEE SIM Work Order submissions queued in Academy Review Inbox via `studio-submit` (waiting for Darcy to approve in Review Inbox, then report the 3 generated Work Order IDs):
+  - `Black Mountain Challenge` (`sim-racing` / `motorsports-vehicle-dynamics`, `SEE_SIM`): submission `b7707a78-145f-48ae-94eb-be74dbb274fb`
+  - `Patterson Lake Challenge` (`sim-racing` / `motorsports-vehicle-dynamics`, `SEE_SIM`): submission `a5a6976d-168e-4e2e-98a5-ddf8537e4e15`
+  - `Precision Planting` (`farming` / `agriculture`, `SEE_SIM`, standalone — not linked to FS25 Precision Ag): submission `cd50c48d-deff-4287-87b1-eeefcccb4075`
 - [ ] Once Darcy publishes `fgn.academy` (currently last published 2026-11-07 with unpublished changes): live Share check with screenshots as QA learner (random link, rotates on off/on, recruiter messaging stays off); reset QA Passport to private
 - [ ] SimRecruiter V1 Step 2 (record endpoint, full game names, SEE delivery, messaging 20/day + 1 open per player, replies from player's email) — on hold until user go-ahead

@@ -27,6 +27,7 @@ const gameLabels: Record<GameTitle, string> = {
   House_Flipper: 'House Flipper',
   House_Flipper_2: 'House Flipper 2',
   Electrician_Sim: 'Electrician Simulator',
+  SEE_SIM: 'SEE SIM',
 };
 
 export function ChannelSubscribeButton({

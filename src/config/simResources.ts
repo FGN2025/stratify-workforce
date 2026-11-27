@@ -1,7 +1,7 @@
 // Simulation Resources Configuration
 // Scalable architecture for all simulator game external resources
 
-import { Truck, Tractor, HardHat, Wrench, Cable, Map, GraduationCap, Briefcase, Plane, Zap } from 'lucide-react';
+import { Truck, Tractor, HardHat, Wrench, Cable, Map, GraduationCap, Briefcase, Plane, Zap, Gauge } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { GameTitle } from '@/types/tenant';
 
@@ -110,6 +110,13 @@ export const SIM_RESOURCES: SimResourcesConfig = {
     shortTitle: 'Electrician',
     icon: Zap,
     accentColor: '#FACC15',
+    resources: [],
+  },
+  SEE_SIM: {
+    title: 'SEE SIM',
+    shortTitle: 'SEE SIM',
+    icon: Gauge,
+    accentColor: '#EF4444',
     resources: [],
   },
 };

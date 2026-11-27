@@ -1,4 +1,4 @@
-import { Truck, Tractor, HardHat, Wrench, Cable, Map, Plane, Zap } from 'lucide-react';
+import { Truck, Tractor, HardHat, Wrench, Cable, Map, Plane, Zap, Gauge } from 'lucide-react';
 import type { GameTitle } from '@/types/tenant';
 import { cn } from '@/lib/utils';
 
@@ -59,6 +59,11 @@ const gameConfig: Record<GameTitle, { icon: React.ElementType; label: string; co
     icon: Zap,
     label: 'Electrician Simulator',
     color: 'text-yellow-400 bg-yellow-500/20'
+  },
+  SEE_SIM: {
+    icon: Gauge,
+    label: 'SEE SIM',
+    color: 'text-red-400 bg-red-500/20'
   },
 };
 

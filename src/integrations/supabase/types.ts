@@ -7303,6 +7303,7 @@ export type Database = {
         | "House_Flipper"
         | "House_Flipper_2"
         | "Electrician_Sim"
+        | "SEE_SIM"
       invitation_status: "pending" | "accepted" | "expired" | "revoked"
       lesson_type: "video" | "reading" | "quiz" | "simulation" | "work_order"
       match_status: "pending" | "in_progress" | "completed"
@@ -7581,6 +7582,7 @@ export const Constants = {
         "House_Flipper",
         "House_Flipper_2",
         "Electrician_Sim",
+        "SEE_SIM",
       ],
       invitation_status: ["pending", "accepted", "expired", "revoked"],
       lesson_type: ["video", "reading", "quiz", "simulation", "work_order"],
