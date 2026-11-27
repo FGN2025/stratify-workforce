@@ -533,7 +533,8 @@ var GAME_TITLES = [
   "MSFS_2024",
   "House_Flipper",
   "House_Flipper_2",
-  "Electrician_Sim"
+  "Electrician_Sim",
+  "SEE_SIM"
 ];
 var upsert_sim_category_default = defineTool12({
   name: "upsert_sim_category",
@@ -582,7 +583,8 @@ var GAME_TITLES2 = [
   "MSFS_2024",
   "House_Flipper",
   "House_Flipper_2",
-  "Electrician_Sim"
+  "Electrician_Sim",
+  "SEE_SIM"
 ];
 var upsert_work_order_default = defineTool13({
   name: "upsert_work_order",
@@ -720,7 +722,8 @@ var GAME_TITLES3 = [
   "MSFS_2024",
   "House_Flipper",
   "House_Flipper_2",
-  "Electrician_Sim"
+  "Electrician_Sim",
+  "SEE_SIM"
 ];
 var upsert_course_default = defineTool16({
   name: "upsert_course",

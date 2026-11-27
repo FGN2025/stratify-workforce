@@ -464,7 +464,8 @@
                   "MSFS_2024",
                   "House_Flipper",
                   "House_Flipper_2",
-                  "Electrician_Sim"
+                  "Electrician_Sim",
+                  "SEE_SIM"
                 ]
               },
               "description": "SIM games in this industry."
@@ -530,7 +531,8 @@
                 "MSFS_2024",
                 "House_Flipper",
                 "House_Flipper_2",
-                "Electrician_Sim"
+                "Electrician_Sim",
+                "SEE_SIM"
               ],
               "description": "Required when creating."
             },
@@ -609,7 +611,8 @@
                 "MSFS_2024",
                 "House_Flipper",
                 "House_Flipper_2",
-                "Electrician_Sim"
+                "Electrician_Sim",
+                "SEE_SIM"
               ]
             },
             "difficulty_level": {
