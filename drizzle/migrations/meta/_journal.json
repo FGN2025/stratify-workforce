@@ -92,6 +92,13 @@
       "when": 1795747380175,
       "tag": "0012_tighten_rls_select_policies_four_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795747634799,
+      "tag": "0013_tighten_rls_select_policies_seven_tables",
+      "breakpoints": true
     }
   ]
 }
