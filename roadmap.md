@@ -181,6 +181,6 @@ implementation of the Evidence + Skills model awaits an explicit build instructi
 - Verification: duplicate insert refused and temporary row removed; consent transitions passed; link-generator and safe-redirect tests passed. The stale preview module prevented a valid browser Share-button check.
 
 ## Pre-Step 2 tasks (2026-11-27)
-- [ ] Submit 3 inactive Work Orders via Studio submit path (`Black Mountain Challenge`, `Patterson Lake Challenge` in Motorsports & Vehicle Dynamics; `Precision Planting` in Agriculture) with empty skills; report industry keys + submission/Work Order IDs after Darcy approves (awaiting Studio token secret + game/simulator confirmation for Motorsports & Precision Planting)
+- [ ] Submit 3 inactive Work Orders via Academy's `studio-submit` path using an Academy-issued short-lived Studio token (`Black Mountain Challenge`, `Patterson Lake Challenge` in Motorsports & Vehicle Dynamics; `Precision Planting` in Agriculture) with empty skills; report industry keys + submission/Work Order IDs after Darcy approves (awaiting simulator confirmation for Motorsports & Precision Planting)
 - [ ] Once Darcy publishes `fgn.academy` (currently last published 2026-11-07 with unpublished changes): live Share check with screenshots as QA learner (random link, rotates on off/on, recruiter messaging stays off); reset QA Passport to private
 - [ ] SimRecruiter V1 Step 2 (record endpoint, full game names, SEE delivery, messaging 20/day + 1 open per player, replies from player's email) — on hold until user go-ahead
