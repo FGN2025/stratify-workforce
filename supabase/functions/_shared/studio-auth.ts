@@ -14,11 +14,25 @@ export const RATE_LIMIT_MAX_REQUESTS = 120;
 
 export const BASE_CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Headers':
-    'authorization, x-app-key, x-studio-contract, content-type, apikey, x-client-info',
+    'authorization, x-app-key, x-studio-contract, content-type, apikey, x-client-info, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Access-Control-Max-Age': '600',
   Vary: 'Origin',
 };
+
+/**
+ * Academy browser origins permitted to call the admin review route (/review).
+ * Studio token routes (/submissions, /status/:id) remain restricted to origins
+ * registered on the issuing authorized_apps row (studio.fgn.gg).
+ */
+export const ACADEMY_REVIEW_ORIGINS: string[] = [
+  'https://fgn.academy',
+  'https://www.fgn.academy',
+  'https://stratify-workforce.lovable.app',
+  'https://id-preview--bdc55f68-6a4e-4a85-ae3a-8b5181141ddf.lovable.app',
+  'https://bdc55f68-6a4e-4a85-ae3a-8b5181141ddf.lovableproject.com',
+  'http://localhost:8080',
+];
 
 /**
  * Discovery routes (/capabilities, /openapi.json, /openapi.yaml) are readable from any

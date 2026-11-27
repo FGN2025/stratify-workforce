@@ -13,6 +13,7 @@ import JSZip from 'npm:jszip@3.10.1';
 import {
   CONTRACT_VERSION,
   SUPPORTED_CONTRACT_VERSIONS,
+  ACADEMY_REVIEW_ORIGINS,
   corsFor,
   sha256Hex,
   bearerFrom,
@@ -182,6 +183,9 @@ Deno.serve(async (req) => {
   const head = (route[0] ?? '').toLowerCase();
 
   if (req.method === 'OPTIONS') {
+    if (head === 'review') {
+      return new Response('ok', { headers: corsFor(origin, false, ACADEMY_REVIEW_ORIGINS) });
+    }
     let approved: string[] | null = null;
     if (origin) {
       const { data } = await admin
@@ -197,7 +201,7 @@ Deno.serve(async (req) => {
   try {
     // ---------- admin review route (Academy user JWT) ----------
     if (head === 'review') {
-      const cors = corsFor(origin, false, null);
+      const cors = corsFor(origin, false, ACADEMY_REVIEW_ORIGINS);
       if (req.method !== 'POST') {
         return jsonResponse({ error: 'method_not_allowed' }, 405, cors);
       }
@@ -569,7 +573,7 @@ Deno.serve(async (req) => {
     return jsonResponse(
       { error: 'internal_error', message: err instanceof Error ? err.message : 'Unexpected error' },
       500,
-      corsFor(origin, false, null),
+      corsFor(origin, false, head === 'review' ? ACADEMY_REVIEW_ORIGINS : null),
     );
   }
 });

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { FunctionsHttpError } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -70,7 +71,23 @@ export default function StudioSubmissions() {
       const { data, error } = await supabase.functions.invoke('studio-submit/review', {
         body: { submissionId: id, action, note: note || undefined },
       });
-      if (error) throw error;
+      if (error) {
+        if (error instanceof FunctionsHttpError) {
+          const raw = await error.context.text().catch(() => '');
+          if (raw) {
+            try {
+              const parsed = JSON.parse(raw) as { message?: string; error?: string };
+              throw new Error(parsed.message ?? parsed.error ?? raw);
+            } catch (parseErr) {
+              if (parseErr instanceof Error && parseErr.message !== raw && !(parseErr instanceof SyntaxError)) {
+                throw parseErr;
+              }
+              throw new Error(raw);
+            }
+          }
+        }
+        throw error;
+      }
       if (data?.error) throw new Error(data.message ?? data.error);
       return data;
     },
