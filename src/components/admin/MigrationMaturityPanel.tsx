@@ -135,7 +135,7 @@ export function MigrationMaturityPanel() {
 
   const visible = (rows ?? [])
     .filter((r) => !search.trim() || `${r.title} ${r.game_title} ${r.industry_domain}`.toLowerCase().includes(search.toLowerCase()))
-    .sort((a, b) => b.approved_level - a.approved_level || a.title.localeCompare(b.title));
+    .sort((a, b) => b.approved_level - a.approved_level || (a.title ?? '').localeCompare(b.title ?? ''));
 
   return (
     <div className="space-y-6">

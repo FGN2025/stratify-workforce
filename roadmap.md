@@ -181,9 +181,17 @@ implementation of the Evidence + Skills model awaits an explicit build instructi
 - Verification: duplicate insert refused and temporary row removed; consent transitions passed; link-generator and safe-redirect tests passed. The stale preview module prevented a valid browser Share-button check.
 
 ## Pre-Step 2 tasks (2026-11-27)
-- [ ] Three SEE SIM Work Order submissions queued in Academy Review Inbox via `studio-submit` (waiting for Darcy to approve in Review Inbox, then report the 3 generated Work Order IDs):
-  - `Black Mountain Challenge` (`sim-racing` / `motorsports-vehicle-dynamics`, `SEE_SIM`): submission `b7707a78-145f-48ae-94eb-be74dbb274fb`
-  - `Patterson Lake Challenge` (`sim-racing` / `motorsports-vehicle-dynamics`, `SEE_SIM`): submission `a5a6976d-168e-4e2e-98a5-ddf8537e4e15`
-  - `Precision Planting` (`farming` / `agriculture`, `SEE_SIM`, standalone — not linked to FS25 Precision Ag): submission `cd50c48d-deff-4287-87b1-eeefcccb4075`
-- [ ] Once Darcy publishes `fgn.academy` (currently last published 2026-11-07 with unpublished changes): live Share check with screenshots as QA learner (random link, rotates on off/on, recruiter messaging stays off); reset QA Passport to private
-- [ ] SimRecruiter V1 Step 2 (record endpoint, full game names, SEE delivery, messaging 20/day + 1 open per player, replies from player's email) — on hold until user go-ahead
+- [x] Three SEE SIM Work Order submissions approved by Darcy as inactive drafts with no skills:
+  - `Black Mountain Challenge`: Work Order `5061a959-4b61-4f92-9cab-411e985d991e`
+  - `Patterson Lake Challenge`: Work Order `91232c9e-689d-4f3f-b5c7-9dba8306eaf8`
+  - `Precision Planting`: Work Order `7b8b0ffb-e8e2-45eb-a82c-55471db09e67`
+- [x] Live Share check (Step 1) passed on `fgn.academy`; QA Passport reset to private
+
+## SimRecruiter V1 — Step 2a, 2b, 2c (2026-11-27)
+- [x] 2a: Replaced Share button with two switches ("Show my record to recruiters on SimRecruiter" and "Let recruiters message me" disabled while sharing is off), private link display with Copy link + Make a new link, exact copy toast, immediate block on off
+- [x] 2b: Removed Employability Score, five profile scores, and career readiness from public/other-user passport views while preserving them on the player's own passport
+- [x] 2c: Deployed uncached `private-record` endpoint returning only display_name, verified_results (title, full game name, industry, date, skills_verified), and proof with check date; live consent check; refuses immediately when sharing is off
+- [x] Reran security scans (`run_security_scan`, `dependency_scan`, `linter`) and browser-checked the 11 tightened access rules across main learner and admin pages (also fixed a null-title sort bug on Activity Mapping)
+- [ ] Re-run Share check on live `https://fgn.academy` once Darcy publishes Step 2a/2b (verified end-to-end on preview; awaiting Publish for live domain)
+- [ ] Adjust sharing card layout if user uploads prototype screen 1 screenshot
+- [ ] Messaging (20/day + 1 open per player, player replies from own email) and SEE result delivery — waiting for separate go-ahead and Darcy's /approvals wording sign-off

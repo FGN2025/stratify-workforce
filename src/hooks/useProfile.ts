@@ -61,7 +61,7 @@ export function useProfile(userId?: string) {
         // Get additional profile data that might be public
         const { data: fullProfile } = await supabase
           .from('profiles')
-          .select('employability_score, skills, created_at, tenant_id')
+          .select('created_at, tenant_id')
           .eq('id', targetUserId)
           .single();
 
@@ -69,8 +69,8 @@ export function useProfile(userId?: string) {
           id: data[0].id,
           username: data[0].username,
           avatar_url: data[0].avatar_url,
-          employability_score: fullProfile?.employability_score ?? null,
-          skills: fullProfile?.skills as unknown as SkillSet | null,
+          employability_score: null,
+          skills: null,
           created_at: fullProfile?.created_at ?? new Date().toISOString(),
           tenant_id: fullProfile?.tenant_id ?? null,
         } as ProfileData;

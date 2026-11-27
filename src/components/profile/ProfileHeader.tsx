@@ -28,9 +28,10 @@ interface ProfileHeaderProps {
   credentials: SkillCredential[];
   stats: { totalHours: number; totalXp: number };
   tenantName?: string;
+  showScore?: boolean;
 }
 
-export function ProfileHeader({ profile, credentials, stats, tenantName }: ProfileHeaderProps) {
+export function ProfileHeader({ profile, credentials, stats, tenantName, showScore = true }: ProfileHeaderProps) {
   const { connection } = useDiscordConnection();
   
   const initials = profile.username
@@ -77,18 +78,22 @@ export function ProfileHeader({ profile, credentials, stats, tenantName }: Profi
         </div>
 
         <div className="flex flex-col items-center md:items-end gap-1">
-          <div className="text-center md:text-right">
-            <p className="text-xs text-muted-foreground uppercase tracking-wide">
-              Employability Score
-            </p>
-            <p className="font-data text-4xl font-bold text-primary glow-sm">
-              {profile.employability_score != null ? profile.employability_score.toFixed(1) : 'Not yet scored'}
-            </p>
-          </div>
-          <div className="flex items-center gap-1 text-primary text-xs">
-            <TrendingUp className="h-3 w-3" />
-            <span>Active learner</span>
-          </div>
+          {showScore && (
+            <>
+              <div className="text-center md:text-right">
+                <p className="text-xs text-muted-foreground uppercase tracking-wide">
+                  Employability Score
+                </p>
+                <p className="font-data text-4xl font-bold text-primary glow-sm">
+                  {profile.employability_score != null ? profile.employability_score.toFixed(1) : 'Not yet scored'}
+                </p>
+              </div>
+              <div className="flex items-center gap-1 text-primary text-xs">
+                <TrendingUp className="h-3 w-3" />
+                <span>Active learner</span>
+              </div>
+            </>
+          )}
         </div>
       </div>
 

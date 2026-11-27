@@ -1,16 +1,32 @@
+import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Gauge, Award, Clock, Shield, ExternalLink } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Gauge, Award, Shield, ExternalLink } from 'lucide-react';
+import { getFullGameName } from '@/lib/passport-sharing';
 
 export default function PublicPassport() {
   const { slug } = useParams<{ slug: string }>();
 
+  useEffect(() => {
+    const meta = document.createElement('meta');
+    meta.name = 'robots';
+    meta.content = 'noindex, nofollow';
+    document.head.appendChild(meta);
+    return () => {
+      document.head.removeChild(meta);
+    };
+  }, []);
+
   const { data, isLoading, error } = useQuery({
     queryKey: ['public-passport', slug],
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnMount: 'always',
+    retry: false,
     queryFn: async () => {
       if (!slug) throw new Error('No slug provided');
 
@@ -32,22 +48,14 @@ export default function PublicPassport() {
       // Get credentials
       const { data: credentials } = await supabase
         .from('skill_credentials')
-        .select('id, title, credential_type, issued_at, expires_at, score, issuer, skills_verified, game_title')
+        .select('id, title, credential_type, issued_at, expires_at, issuer, skills_verified, game_title')
         .eq('passport_id', passport.id)
         .order('issued_at', { ascending: false });
-
-      // Get employability score
-      const { data: fullProfile } = await supabase
-        .from('profiles')
-        .select('employability_score')
-        .eq('id', passport.user_id)
-        .single();
 
       return {
         profile,
         credentials: credentials || [],
         passportHash: passport.passport_hash,
-        employabilityScore: fullProfile?.employability_score ?? null,
       };
     },
     enabled: !!slug,
@@ -78,7 +86,7 @@ export default function PublicPassport() {
     );
   }
 
-  const { profile, credentials, employabilityScore } = data;
+  const { profile, credentials } = data;
 
   return (
     <div className="min-h-screen bg-background">
@@ -104,7 +112,6 @@ export default function PublicPassport() {
                   <Award className="h-3.5 w-3.5" />
                   {credentials.length} credential{credentials.length !== 1 ? 's' : ''}
                 </span>
-                <span>Employability Score: <strong className="text-foreground">{employabilityScore != null ? employabilityScore.toFixed(1) : 'Not yet scored'}</strong></span>
               </div>
             </div>
           </div>
@@ -134,7 +141,7 @@ export default function PublicPassport() {
                       {cred.game_title && (
                         <>
                           <span>•</span>
-                          <Badge variant="outline" className="text-[10px] py-0">{cred.game_title.replace('_', ' ')}</Badge>
+                          <Badge variant="outline" className="text-[10px] py-0">{getFullGameName(cred.game_title)}</Badge>
                         </>
                       )}
                     </div>
@@ -146,12 +153,6 @@ export default function PublicPassport() {
                       </div>
                     )}
                   </div>
-                  {cred.score != null && (
-                    <div className="text-right">
-                      <div className="text-xl font-bold text-primary">{cred.score}%</div>
-                      <div className="text-[10px] text-muted-foreground">Score</div>
-                    </div>
-                  )}
                 </CardContent>
               </Card>
             ))}

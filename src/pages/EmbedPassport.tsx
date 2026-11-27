@@ -1,7 +1,7 @@
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { Award, Gauge, ExternalLink } from 'lucide-react';
+import { getFullGameName } from '@/lib/passport-sharing';
 
 export default function EmbedPassport() {
   const { slug } = useParams<{ slug: string }>();
@@ -12,6 +12,10 @@ export default function EmbedPassport() {
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['embed-passport', slug, gameFilter],
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnMount: 'always',
+    retry: false,
     queryFn: async () => {
       if (!slug) throw new Error('No slug');
 
@@ -30,7 +34,7 @@ export default function EmbedPassport() {
 
       let credQuery = supabase
         .from('skill_credentials')
-        .select('id, title, credential_type, issued_at, score, game_title, skills_verified')
+        .select('id, title, credential_type, issued_at, game_title, skills_verified')
         .eq('passport_id', passport.id)
         .order('issued_at', { ascending: false });
 
@@ -40,16 +44,9 @@ export default function EmbedPassport() {
 
       const { data: credentials } = await credQuery;
 
-      const { data: fullProfile } = await supabase
-        .from('profiles')
-        .select('employability_score')
-        .eq('id', passport.user_id)
-        .single();
-
       return {
         profile,
         credentials: credentials || [],
-        employabilityScore: fullProfile?.employability_score ?? null,
         hash: passport.passport_hash,
       };
     },
@@ -80,7 +77,7 @@ export default function EmbedPassport() {
     );
   }
 
-  const { profile, credentials, employabilityScore } = data;
+  const { profile, credentials } = data;
 
   return (
     <div style={{
@@ -119,17 +116,7 @@ export default function EmbedPassport() {
           <div style={{ fontWeight: 700, fontSize: '15px' }}>{profile.username || 'Operator'}</div>
           <div style={{ fontSize: '12px', color: muted, display: 'flex', gap: '12px', marginTop: '2px' }}>
             <span>{credentials.length} credential{credentials.length !== 1 ? 's' : ''}</span>
-            <span>Score: <strong style={{ color: accent }}>{employabilityScore != null ? employabilityScore.toFixed(1) : 'Not yet scored'}</strong></span>
           </div>
-        </div>
-        <div style={{
-          background: `${accent}15`,
-          borderRadius: '8px',
-          padding: '6px 12px',
-          textAlign: 'center',
-        }}>
-          <div style={{ fontSize: '20px', fontWeight: 800, color: accent }}>{employabilityScore != null ? employabilityScore.toFixed(0) : '—'}</div>
-          <div style={{ fontSize: '9px', textTransform: 'uppercase', letterSpacing: '0.05em', color: muted }}>Score</div>
         </div>
       </div>
 
@@ -167,14 +154,11 @@ export default function EmbedPassport() {
                       fontSize: '10px',
                       fontWeight: 600,
                     }}>
-                      {cred.game_title.replace(/_/g, ' ')}
+                      {getFullGameName(cred.game_title)}
                     </span>
                   )}
                 </div>
               </div>
-              {cred.score != null && (
-                <div style={{ fontWeight: 700, color: accent, fontSize: '15px' }}>{cred.score}%</div>
-              )}
             </div>
           ))}
           {compact && credentials.length > 5 && (

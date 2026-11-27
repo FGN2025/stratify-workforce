@@ -23,3 +23,6 @@ verify_jwt = false
 
 [functions.program-registry]
 verify_jwt = false
+
+[functions.private-record]
+verify_jwt = false

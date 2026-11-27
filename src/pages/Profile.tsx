@@ -7,6 +7,7 @@ import { ProfileHeader } from '@/components/profile/ProfileHeader';
 import { AchievementCard } from '@/components/profile/AchievementCard';
 import { CertificationCard } from '@/components/profile/CertificationCard';
 import { ReviewedDemonstrations } from '@/components/profile/ReviewedDemonstrations';
+import { PassportSharingCard } from '@/components/profile/PassportSharingCard';
 import { ExternalResourceCard } from '@/components/marketplace/ExternalResourceCard';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
@@ -17,7 +18,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { 
   Download,
-  Share2,
   Trophy,
   Award,
   Target,
@@ -33,9 +33,9 @@ import {
 } from 'lucide-react';
 import { useCareerReadiness } from '@/hooks/useCareerReadiness';
 import { useCareerPaths } from '@/hooks/useCareerPaths';
-import { createOpaquePassportSlug } from '@/lib/passport-sharing';
 import { Progress } from '@/components/ui/progress';
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { ATS_RESOURCES } from '@/config/simResources';
 
 function ProfileSkeleton() {
@@ -88,42 +88,6 @@ const Profile = () => {
     }
   };
 
-  const handleShare = async () => {
-    if (!user) return;
-    try {
-      // Check if passport exists
-      const { data: passport, error: passErr } = await supabase
-        .from('skill_passport')
-        .select('id, public_url_slug, is_public')
-        .eq('user_id', user.id)
-        .single();
-
-      if (passErr || !passport) {
-        toast({ title: 'No Skill Passport found', description: 'Complete some work orders to create your passport.', variant: 'destructive' });
-        return;
-      }
-
-      let slug = passport.public_url_slug;
-
-      // Rotate to an opaque link whenever sharing is enabled. This retires
-      // legacy username-bearing slugs and invalidates a previously private link.
-      if (!slug || !passport.is_public) {
-        slug = createOpaquePassportSlug();
-        const { error: updateError } = await supabase
-          .from('skill_passport')
-          .update({ is_public: true, public_url_slug: slug })
-          .eq('id', passport.id);
-        if (updateError) throw updateError;
-      }
-
-      const shareUrl = `${window.location.origin}/passport/${slug}`;
-      await navigator.clipboard.writeText(shareUrl);
-      toast({ title: 'Link copied!', description: 'Your public Skill Passport link has been copied to clipboard.' });
-    } catch {
-      toast({ title: 'Error', description: 'Could not generate share link.', variant: 'destructive' });
-    }
-  };
-
   if (isLoading) {
     return (
       <AppLayout>
@@ -161,17 +125,17 @@ const Profile = () => {
             icon: exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />,
             onClick: handleExportPDF,
           } : undefined}
-          secondaryAction={isOwnProfile ? {
-            label: 'Share',
-            icon: <Share2 className="h-4 w-4" />,
-            onClick: handleShare,
-          } : undefined}
-          stats={[
+          stats={isOwnProfile ? [
             { value: profile.employability_score != null ? profile.employability_score.toFixed(1) : 'Not yet scored', label: 'Employability Score', highlight: true },
             { value: `${stats.totalXp.toLocaleString()}`, label: 'Total XP' },
             { value: `${credentials.length}`, label: 'Passport Records' },
+          ] : [
+            { value: `${credentials.length}`, label: 'Passport Records' },
           ]}
         />
+
+        {/* SimRecruiter Sharing Controls */}
+        {isOwnProfile && <PassportSharingCard />}
 
         {/* Profile Header Card */}
         <ProfileHeader 
@@ -179,6 +143,7 @@ const Profile = () => {
           credentials={credentials} 
           stats={stats}
           tenantName={tenant?.name}
+          showScore={isOwnProfile}
         />
 
         {/* Recent Achievements Carousel */}
@@ -252,28 +217,30 @@ const Profile = () => {
           </div>
         )}
 
-        {/* Skill Radar */}
-        <section>
-          <div className="flex items-center gap-3 mb-4">
-            <Target className="h-5 w-5 text-primary" />
-            <div>
-              <h2 className="text-lg font-bold uppercase tracking-wide">Skill Analysis</h2>
-              <p className="text-sm text-muted-foreground">
-                Competency breakdown from assessed activity
-              </p>
+        {/* Skill Radar (own passport only) */}
+        {isOwnProfile && (
+          <section>
+            <div className="flex items-center gap-3 mb-4">
+              <Target className="h-5 w-5 text-primary" />
+              <div>
+                <h2 className="text-lg font-bold uppercase tracking-wide">Skill Analysis</h2>
+                <p className="text-sm text-muted-foreground">
+                  Competency breakdown from assessed activity
+                </p>
+              </div>
             </div>
-          </div>
-          {skills ? (
-            <SkillRadar skills={skills} />
-          ) : (
-            <div className="glass-card p-6 text-sm text-muted-foreground">
-              Not yet assessed. Skill scores appear here after assessed activity is recorded; no placeholder values are shown.
-            </div>
-          )}
-        </section>
+            {skills ? (
+              <SkillRadar skills={skills} />
+            ) : (
+              <div className="glass-card p-6 text-sm text-muted-foreground">
+                Not yet assessed. Skill scores appear here after assessed activity is recorded; no placeholder values are shown.
+              </div>
+            )}
+          </section>
+        )}
 
-        {/* Career Readiness */}
-        {readinessMap && Object.keys(readinessMap).length > 0 && (
+        {/* Career Readiness (own passport only) */}
+        {isOwnProfile && readinessMap && Object.keys(readinessMap).length > 0 && (
           <section>
             <div className="flex items-center gap-3 mb-4">
               <TrendingUp className="h-5 w-5 text-primary" />
@@ -369,27 +336,25 @@ const Profile = () => {
   );
 };
 
-function EmbedSnippetSection({ username, userId }: { username?: string | null; userId?: string }) {
+function EmbedSnippetSection({ userId }: { username?: string | null; userId?: string }) {
+  const { session } = useAuth();
   const [copied, setCopied] = useState(false);
-  const [slug, setSlug] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
 
-  const fetchSlug = async () => {
-    if (slug || !userId) return;
-    setLoading(true);
-    const { data } = await supabase
-      .from('skill_passport')
-      .select('public_url_slug, is_public')
-      .eq('user_id', userId)
-      .single();
-    if (data?.is_public && data?.public_url_slug) {
-      setSlug(data.public_url_slug);
-    }
-    setLoading(false);
-  };
+  const { data: passport } = useQuery({
+    queryKey: ['skill-passport-sharing', userId, session?.access_token],
+    queryFn: async () => {
+      if (!userId) return null;
+      const { data } = await supabase
+        .from('skill_passport')
+        .select('id, is_public, allow_recruiter_messages, public_url_slug')
+        .eq('user_id', userId)
+        .maybeSingle();
+      return data;
+    },
+    enabled: !!userId && !!session?.access_token,
+  });
 
-  // Lazy-load slug on first render
-  useState(() => { fetchSlug(); });
+  const slug = passport?.is_public ? passport.public_url_slug : null;
 
   if (!slug) {
     return (
@@ -399,7 +364,7 @@ function EmbedSnippetSection({ username, userId }: { username?: string | null; u
           <div>
             <h2 className="text-lg font-bold uppercase tracking-wide">Embed Widget</h2>
             <p className="text-sm text-muted-foreground">
-              Share your passport first to enable embedding on partner sites
+              Turn on record sharing first to enable embedding on partner sites
             </p>
           </div>
         </div>
