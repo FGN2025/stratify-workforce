@@ -195,3 +195,14 @@ implementation of the Evidence + Skills model awaits an explicit build instructi
 - [ ] Re-run Share check on live `https://fgn.academy` once Darcy publishes Step 2a/2b (verified end-to-end on preview; awaiting Publish for live domain)
 - [ ] Adjust sharing card layout if user uploads prototype screen 1 screenshot
 - [ ] Messaging (20/day + 1 open per player, player replies from own email) and SEE result delivery — waiting for separate go-ahead and Darcy's /approvals wording sign-off
+
+## Step 2 verification refresh (2026-11-28)
+- [x] Rechecked existing 2a/2b controls in preview: exact copy toast, opaque link rotation, immediate revoked-link block, messaging reset and private cleanup
+- [x] Rechecked deployed private response: exact top-level allow-list, no-store, sharing-off 404; five populated-payload tests pass
+- [x] Main learner pages checked without failed data requests or page errors
+- [x] Temporary organization-only admin checked on Acme Broadband dashboard, setup and People; all eleven tightened tables return successful reads, with three platform-only tables empty
+- [ ] Organization-admin cold deep links redirect to Workspace before organization context resolves; warmed navigation works. Remaining organization management screens need stronger content-state verification
+- [x] Quick database and dependency scans rerun; deep scan started and awaits its completion notification
+- [ ] Live Step 2 Share screenshots — blocked on Darcy publishing the new screens; live currently has no new switches
+- [ ] Exact prototype matching — blocked on screen 1 upload; artifact requires sign-in
+- [ ] Visitor-facing wording sign-off — Darcy's /approvals; messaging delivery remains unbuilt
