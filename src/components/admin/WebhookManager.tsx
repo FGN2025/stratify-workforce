@@ -30,6 +30,7 @@ import {
 } from '@/hooks/useWebhooks';
 import { Webhook, Trash2, Eye, CheckCircle2, XCircle, Clock } from 'lucide-react';
 import { format } from 'date-fns';
+import { toast } from '@/hooks/use-toast';
 
 export function WebhookManager() {
   const { data: webhooks, isLoading } = useWebhookSubscriptions();
@@ -38,6 +39,12 @@ export function WebhookManager() {
 
   const [deleteConfirm, setDeleteConfirm] = useState<WebhookSubscription | null>(null);
   const [viewingDeliveries, setViewingDeliveries] = useState<string | null>(null);
+  const [approvalConfirm, setApprovalConfirm] = useState<WebhookSubscription | null>(null);
+
+  const setActive = (wh: WebhookSubscription, is_active: boolean) => toggleWebhook.mutate(
+    { id: wh.id, is_active },
+    { onError: (error) => toast({ title: 'Destination not changed', description: error.message, variant: 'destructive' }) },
+  );
 
   if (isLoading) {
     return (
@@ -84,7 +91,9 @@ export function WebhookManager() {
                   <div className="flex items-center gap-3">
                     <Switch
                       checked={wh.is_active}
-                      onCheckedChange={(checked) => toggleWebhook.mutate({ id: wh.id, is_active: checked })}
+                      aria-label={`Approve deliveries to ${wh.webhook_url}`}
+                      disabled={toggleWebhook.isPending}
+                      onCheckedChange={(checked) => checked ? setApprovalConfirm(wh) : setActive(wh, false)}
                     />
                     <Button variant="ghost" size="icon" onClick={() => setViewingDeliveries(wh.id)}>
                       <Eye className="h-4 w-4" />
@@ -113,6 +122,22 @@ export function WebhookManager() {
       )}
 
       {/* Delivery Log Dialog */}
+      <AlertDialog open={!!approvalConfirm} onOpenChange={() => setApprovalConfirm(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Approve notice destination</AlertDialogTitle>
+            <AlertDialogDescription className="break-all">
+              Allow {approvalConfirm?.app_slug} to receive notices at {approvalConfirm?.webhook_url}?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { if (approvalConfirm) setActive(approvalConfirm, true); setApprovalConfirm(null); }}>
+              Approve destination
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <DeliveryLogDialog
         subscriptionId={viewingDeliveries}
         onClose={() => setViewingDeliveries(null)}

@@ -34,6 +34,7 @@
  */
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { isChallengeReference } from '../_shared/security-input.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -60,15 +61,17 @@ Deno.serve(async (req) => {
       auth: { autoRefreshToken: false, persistSession: false },
     });
 
-    // /check is a runtime endpoint called by the SCORM Player on load to
-    // gate access. It runs unauthenticated by design — the SCORM package
-    // ships to external LMSs without any embedded app key. The endpoint
-    // discloses whether an email has an fgn.academy account and whether
-    // the user has completed a specific challenge. This is mild
-    // enumeration risk we accept for v0; rate limiting and Phase 2+
-    // hardening (per-package runtime token) address it.
+    // External packages must supply the learner's Academy session for /check.
+    // Never embed app credentials in an exported package.
     if (req.method === 'POST' && path.endsWith('/check')) {
-      return await checkCompletion(req, supabase);
+      const authHeader = req.headers.get('Authorization');
+      if (!authHeader?.startsWith('Bearer ')) return jsonError(401, 'Learner sign-in required');
+      const { data, error } = await supabase.auth.getUser(authHeader.slice(7));
+      if (error || !data.user?.email) return jsonError(401, 'Learner sign-in required');
+      const caller = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY') ?? '', {
+        global: { headers: { Authorization: authHeader } },
+      });
+      return await checkCompletion(req, caller, data.user.id, data.user.email);
     }
 
     // All other routes (/mint, /status) require X-App-Key validation.
@@ -257,9 +260,7 @@ async function findCompletion(
 // /check — runtime endpoint called by the SCORM Player on load
 // =====================================================================
 //
-// Unlike /mint and /status, /check requires no X-App-Key (the SCORM
-// package would have to embed the key, leaking it to anyone with the
-// ZIP — worse than the enumeration risk this endpoint introduces).
+// /check requires the learner's validated session, never an embedded app key.
 //
 // Reveals: whether (email, challenge_id) corresponds to an fgn.academy
 // account that has completed the challenge. Used by the Player to
@@ -284,6 +285,8 @@ interface CheckBody {
 async function checkCompletion(
   req: Request,
   supabase: ReturnType<typeof createClient>,
+  userId: string,
+  email: string,
 ): Promise<Response> {
   let body: CheckBody;
   try {
@@ -292,18 +295,13 @@ async function checkCompletion(
     return jsonError(400, 'Invalid JSON body');
   }
 
-  if (!body.challengeId || !body.scormStudentId) {
+  if (!isChallengeReference(body.challengeId) || typeof body.scormStudentId !== 'string' || body.scormStudentId.length > 320) {
     return jsonError(400, 'challengeId and scormStudentId are required');
   }
 
-  // Enumeration hardening: we do NOT reveal whether the email exists as an
-  // fgn.academy account. All responses are keyed off challenge eligibility
-  // and completion state only. The "eligible" flag says the challenge maps
-  // to a work order that the caller could complete; "completed" says a
-  // matching completion exists for this email + challenge.
-  const { data: userId } = await supabase.rpc('get_user_id_by_email', {
-    p_email: body.scormStudentId,
-  });
+  if (body.scormStudentId.trim().toLowerCase() !== email.toLowerCase()) {
+    return jsonError(403, 'Only your own completion can be checked');
+  }
 
   const { data: wo, error: woErr } = await supabase
     .from('work_orders')
@@ -385,13 +383,13 @@ function generateSecureToken(byteLength: number): string {
 function jsonOk(body: unknown): Response {
   return new Response(JSON.stringify(body), {
     status: 200,
-    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
   });
 }
 
 function jsonError(status: number, message: string): Response {
   return new Response(JSON.stringify({ error: message }), {
     status,
-    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
   });
 }

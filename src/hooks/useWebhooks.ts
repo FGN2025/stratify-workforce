@@ -59,6 +59,11 @@ export function useToggleWebhook() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, is_active }: { id: string; is_active: boolean }) => {
+      if (is_active) {
+        const { error } = await supabase.rpc('approve_webhook_destination', { p_subscription_id: id });
+        if (error) throw error;
+        return;
+      }
       const { error } = await supabase
         .from('webhook_subscriptions')
         .update({ is_active, updated_at: new Date().toISOString() })

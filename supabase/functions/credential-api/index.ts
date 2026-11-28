@@ -1,5 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 import { resolveIdentity } from '../_shared/resolve-play-identity.ts';
+import { approvedWebhookDestination, publicWebhookUrl } from '../_shared/webhook-destination.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -795,7 +796,7 @@ Deno.serve(async (req) => {
       if (req.method === 'POST' && path[0] === 'webhooks') {
         const body: WebhookRegisterRequest = await req.json();
 
-        if (!body.webhook_url || !body.events?.length) {
+        if (!publicWebhookUrl(body.webhook_url) || !Array.isArray(body.events) || !body.events.length || body.events.length > VALID_WEBHOOK_EVENTS.length || (body.secret !== undefined && (typeof body.secret !== 'string' || body.secret.length < 32 || body.secret.length > 256))) {
           return new Response(JSON.stringify({ error: 'webhook_url and events[] are required' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
         }
 
@@ -822,7 +823,10 @@ Deno.serve(async (req) => {
             webhook_url: body.webhook_url,
             secret,
             events: body.events,
-            is_active: true,
+            is_active: false,
+            approved_url: null,
+            approved_by: null,
+            approved_at: null,
             updated_at: new Date().toISOString(),
           }, { onConflict: 'app_slug,webhook_url' })
           .select('id, app_slug, webhook_url, events, is_active, created_at')
@@ -831,7 +835,7 @@ Deno.serve(async (req) => {
         if (subErr) throw subErr;
 
         return new Response(
-          JSON.stringify({ webhook: sub, secret, note: 'Store this secret securely. It will be used to sign webhook payloads via HMAC-SHA256 in the X-Webhook-Signature header.' }),
+          JSON.stringify({ webhook: sub, secret, note: 'This destination is inactive until a platform administrator approves it. Store this signing secret securely.' }),
           { status: 201, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
@@ -929,7 +933,7 @@ async function dispatchWebhook(supabase: any, issuerAppSlug: string, eventType: 
   // Find all active subscriptions for this event type
   const { data: subs, error } = await supabase
     .from('webhook_subscriptions')
-    .select('id, webhook_url, secret')
+    .select('id, webhook_url, secret, approved_url, approved_by, approved_at')
     .eq('app_slug', issuerAppSlug)
     .filter('events', 'cs', `{${eventType}}`)
     .eq('is_active', true);
@@ -939,6 +943,7 @@ async function dispatchWebhook(supabase: any, issuerAppSlug: string, eventType: 
   const body = JSON.stringify({ event: eventType, timestamp: new Date().toISOString(), data: payload });
 
   for (const sub of subs) {
+    if (!approvedWebhookDestination(sub)) continue;
     try {
       // HMAC-SHA256 signature
       const encoder = new TextEncoder();

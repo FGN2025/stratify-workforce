@@ -17,3 +17,6 @@
 - Retry wakeups carry a random secret from the service-only dispatch record, including continuations; this preserves enqueue-driven processing without exposing queues to public API keys.
 - Credential issuance and app-authority changes require trusted server execution or platform-owner approval; developer app ownership never grants verification authority.
 - Shared input helpers validate conversational roles, challenge references, publishing scope, cryptographic invitation codes and briefing markup; focused tests prevent security rules diverging between callers.
+- Invitation grants require an Auth-verified confirmation transition on an invited account; signup email and editable metadata never establish invitation ownership.
+- Outbound credential notices require exact platform-administrator-approved HTTPS destinations in both dispatch paths; new or changed subscriptions remain inactive to prevent caller-directed disclosures.
+- External SCORM completion checks use the authenticated learner's identity and row-level access, not caller-supplied email authority; exported packages must not embed app keys.

@@ -6044,6 +6044,9 @@ export type Database = {
       webhook_subscriptions: {
         Row: {
           app_slug: string
+          approved_at: string | null
+          approved_by: string | null
+          approved_url: string | null
           created_at: string
           events: string[]
           id: string
@@ -6055,6 +6058,9 @@ export type Database = {
         }
         Insert: {
           app_slug: string
+          approved_at?: string | null
+          approved_by?: string | null
+          approved_url?: string | null
           created_at?: string
           events?: string[]
           id?: string
@@ -6066,6 +6072,9 @@ export type Database = {
         }
         Update: {
           app_slug?: string
+          approved_at?: string | null
+          approved_by?: string | null
+          approved_url?: string | null
           created_at?: string
           events?: string[]
           id?: string
@@ -6878,6 +6887,10 @@ export type Database = {
       }
     }
     Functions: {
+      approve_webhook_destination: {
+        Args: { p_subscription_id: string }
+        Returns: undefined
+      }
       award_lesson_xp: { Args: { p_lesson_id: string }; Returns: number }
       award_pilot_review_reward: {
         Args: { p_amount?: number; p_demonstration_id: string }

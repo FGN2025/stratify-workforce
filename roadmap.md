@@ -198,7 +198,8 @@ implementation of the Evidence + Skills model awaits an explicit build instructi
 
 ## Step 2 verification refresh (2026-11-28)
 - [x] Fixed and marked 29 selected deep-scan findings: protected private database helpers, removed email-only owner promotion and learner credential writes, guarded role/app authority, secured retries, retired BBW adapter, bound publishing scope, validated challenge lookups/tutor roles, sanitized briefing markup and secured generated codes
-- [ ] Three selected findings await confirmation before potentially disruptive changes: verified invitation acceptance, approved webhook destinations, and learner sign-in for external SCORM completion checks
+- [x] Approved remaining security restrictions implemented and service/database verified: verified invitation acceptance, administrator-approved webhook destinations, and learner sign-in for external SCORM completion checks; only the three selected findings changed
+- [ ] Browser verification of the new destination-approval dialog — blocked by localhost serving the previous control; authenticated approval/readback and URL-change revocation verified through live requests
 - [x] Rechecked existing 2a/2b controls in preview: exact copy toast, opaque link rotation, immediate revoked-link block, messaging reset and private cleanup
 - [x] Rechecked deployed private response: exact top-level allow-list, no-store, sharing-off 404; five populated-payload tests pass
 - [x] Main learner pages checked without failed data requests or page errors

@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
+import { approvedWebhookDestination } from '../_shared/webhook-destination.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -39,7 +40,7 @@ Deno.serve(async (req) => {
     // Find active subscriptions for this event
     const { data: subs, error } = await supabase
       .from('webhook_subscriptions')
-      .select('id, webhook_url, secret')
+      .select('id, webhook_url, secret, approved_url, approved_by, approved_at')
       .filter('events', 'cs', `{${event_type}}`)
       .eq('is_active', true);
 
@@ -52,6 +53,7 @@ Deno.serve(async (req) => {
     let dispatched = 0;
 
     for (const sub of subs) {
+      if (!approvedWebhookDestination(sub)) continue;
       try {
         const encoder = new TextEncoder();
         const key = await crypto.subtle.importKey('raw', encoder.encode(sub.secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
@@ -60,6 +62,7 @@ Deno.serve(async (req) => {
 
         const resp = await fetch(sub.webhook_url, {
           method: 'POST',
+          redirect: 'error',
           headers: { 'Content-Type': 'application/json', 'X-Webhook-Signature': signature, 'X-Webhook-Event': event_type },
           body,
         });

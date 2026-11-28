@@ -2,7 +2,7 @@
 
 ## Result
 
-29 of the 32 selected findings were fixed and marked fixed with the security findings tool. Three remain active, not ignored. No findings outside the selected list were fixed or ignored. The intentional Communities view was untouched. No independent program site or FGN.GG project was modified.
+The original 29 fixes are now joined by the three user-approved restrictions below, covering all 32 selected findings. No findings outside the selected list were fixed or ignored. The intentional Communities view was untouched. No independent program site or FGN.GG project was modified.
 
 ## Implemented
 
@@ -21,7 +21,7 @@
 - Rejected caller-owned system, developer and tool roles in both AI conversation handlers, without changing model selection or streaming behavior.
 - Checked active Work Order visibility using the caller's access before telemetry writes, and bound completion to the caller's original session. Added once-only Work Order reward event keys.
 - Bound SCORM publishing to the authorized app's approved organization rather than a caller-selected organization.
-- Partially hardened credential notices: dispatch is now scoped to the issuing app and redirects are refused. Destination approval remains pending, so its finding was **not** marked fixed.
+- Credential API notices remain scoped to the issuing app; both dispatch paths now require an exact administrator-approved HTTPS destination and refuse redirects.
 
 ## Verification
 
@@ -34,10 +34,35 @@
 - Browser checks of Workspace, own Passport, Communities, Industries, Work Orders, Leaderboard and the Acme Broadband community-admin dashboard produced no failed data requests or page errors. The dashboard rendered its organization-scoped content. Temporary elevated roles and membership were removed; the test Passport was restored private with messaging off and no link.
 - Build diagnostics report success. The quick database scan found no new active findings; existing ignored findings remained untouched.
 
-## Held for confirmation
+## Approved remaining restrictions
 
-1. **Invitation acceptance:** replacing email-only acceptance with verified invitation acceptance may change signup and pending invitation flows. No auth settings or invitation trigger were changed for this finding.
-2. **Webhook destinations:** administrator-approved destinations may restrict external integration URLs. There are currently no saved subscriptions, but future registration behavior changes need confirmation.
-3. **External SCORM completion checks:** requiring learner sign-in changes packages that currently make anonymous checks. This handler remains unchanged pending confirmation.
+**Rule:** an entered email is not proof of identity, and credential notices must only go to a destination a platform administrator explicitly approved.
 
-These three findings remain listed and require the user's confirmation before the potentially disruptive changes are implemented. Dependency advisories were outside this selected set and were not changed. A follow-up deep scan is recommended after the remaining fixes; the current verification is not penetration testing.
+| Checked place | Before | Now |
+|---|---|---|
+| Public signup (`AuthContext`, signup invitation trigger) | Auto-confirmed signup could consume a matching email invitation | Insert never consumes an invitation; general signup settings unchanged |
+| Admin invitation creation (`admin-users`, invitation hook) | Auth email sent, role granted before mailbox verification | Existing email send retained; grant waits for invited account's verified confirmation transition |
+| Invitation confirmation database trigger | No confirmation handler | Consumes unexpired pending invitation once, with row lock; editable metadata never grants authority |
+| Partner notice registration (`credential-api`) | Caller address immediately active | Valid public HTTPS address saved inactive; registration/re-registration clears approval |
+| Platform Settings Webhooks (`WebhookManager`, `useWebhooks`) | Toggle directly activated destination | Explicit approval dialog calls platform-admin-only approval; errors shown; disabling remains available |
+| Subscription database writes | No independent approval enforcement | Trigger rejects unapproved activation, blocks non-admin approval, clears approval on changed URL |
+| Credential API notice dispatcher | Issuer-scoped, no redirects, but arbitrary address | Exact recorded approval required before every send |
+| Internal `webhook-dispatch` | Active address accepted and redirects followed | Same shared exact-approval check; redirects refused |
+| External SCORM `/check` | Anonymous email-based lookup | Valid learner session required; email must match caller; caller-scoped row access; `no-store` responses |
+| SCORM `/mint` and `/status` | Trusted toolkit app key | Read and unchanged; not anonymous completion paths |
+| Academy SCORM progress (`scorm-session-complete`) | Already validates learner session | Read and unchanged; outside selected finding |
+| SCORM package builder/types | Describes external `/check` gate, no Academy session handoff implemented here | Read; anonymous legacy calls now receive 401. Runtime sign-in work belongs to the planned SCORM rebuild, not this security-only request |
+
+### Follow-up verification
+
+- Nine focused input/destination tests passed; thirteen prior database permission assertions passed.
+- Privileged rollback-only verification executed the production invitation trigger against temporary fixtures: auto-confirmed signup denied, non-invited confirmation denied, unverified invitation denied, invited confirmation accepted, consumed invitation not re-awarded. Existing accepted invitations were not changed.
+- The same rollback-only verification tested unapproved activation refusal, learner approval refusal, administrator approval success, and URL-change revocation. All fixture rows/roles were rolled back.
+- Live authenticated requests confirmed partner registration returns 201 inactive, insecure destinations return 400, administrator approval saves exact URL/actor/date and reads back, and URL changes clear approval immediately.
+- Live SCORM requests: anonymous/malformed sessions 401; another learner's email 403; own unmapped challenge 200 with `{eligible:false,completed:false}` and `Cache-Control:no-store`; learner destination approval 403.
+- Edge functions deployed successfully; latest build reports success.
+- Browser opened the signed-in Webhooks page with the temporary destination, but localhost continued serving the old control without the new dialog. **The new approval dialog is not browser-verified**; database/service approval was verified end-to-end. No unrelated preview configuration was changed.
+- Real email-link delivery was not sent to a person; confirmation behavior was exercised using the actual production trigger and rollback-only fixtures.
+- All temporary destinations/apps and administrator roles were removed; test Passport restored private, messaging off, link cleared. No outbound notice was sent.
+
+Dependency advisories and the intentional Communities view remain untouched. No messaging service or SCORM rebuild was implemented. Existing external packages making anonymous `/check` calls must add learner sign-in during the rebuild; the new restriction is already live.

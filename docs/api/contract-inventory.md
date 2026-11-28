@@ -1,6 +1,6 @@
 # FGN Academy Integration Contract Inventory
 
-**Inventory version:** `2026-11-26.1` (previous: `2026-10-10.1`)
+**Inventory version:** `2026-11-28.1` (previous: `2026-11-26.1`)
 **Source of truth:** deployed edge-function handlers and the live `learning_sources` registry, read 2026-09-30.
 **Precedence:** where any other document disagrees with this file, this file wins. Guides must be updated to match — not the other way round.
 
@@ -17,8 +17,9 @@ Bump the version (`YYYY-MM-DD.N`) whenever a handler, header, envelope, credenti
 | `learning-source-pull-bbw` | Academy polls BBW | pull (scheduled, ~5 min) | Academy-held BBW service credentials | Retired 2026-09-30 (unscheduled; source inactive) |
 | `sync-challenge-completion` | Play / internal forward → Academy | push | `X-Ecosystem-Key` only | Live |
 | `push-play-progress` | Academy → Play | push (outbound) | `X-Ecosystem-Key` + signature | Live |
-| `webhook-dispatch` | Academy → subscribers | push (outbound) | `X-Webhook-Signature` HMAC per subscription | Internal trigger only (service role) |
+| `webhook-dispatch` | Academy → subscribers | push (outbound) | `X-Webhook-Signature` HMAC per subscription | Internal service calls only; exact platform-admin-approved HTTPS destinations, redirects refused |
 | `credential-api` | partners ↔ Academy | request/response | none / Bearer JWT / `X-App-Key` | Live |
+| `scorm-launch-status/check` | external SCORM player → Academy | read | Academy learner Bearer JWT | Own learner only; caller email must match authenticated identity; row-level Work Order visibility; uncached; anonymous packages must add sign-in during the planned SCORM rebuild |
 | `public-catalog` | anyone → Academy | read | none | Live |
 | `studio-catalog` | FGN Studio → Academy | read | short-lived scoped Bearer token; `X-Studio-Contract` | Live, versioned separately (see `studio-catalog/README.md`) |
 | `studio-submit` | FGN Studio → Academy | write (package submissions) | short-lived Bearer token with `submissions:create` scope (`submissions:create:courses` for course submissions); `X-Studio-Contract`; admin review route uses an Academy admin JWT | Live (Phase 4). Human approval gate; nothing goes live automatically. Contract `2026-10-10.3` (see `studio-catalog/README.md`) |
