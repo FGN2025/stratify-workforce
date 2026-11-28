@@ -45,6 +45,7 @@ import { toast } from '@/hooks/use-toast';
 import { Plus, Trash2, Copy, Loader2, Pencil, Search, X, Power, PowerOff, Download, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { format } from 'date-fns';
 import { RegistrationCodeEditDialog } from './RegistrationCodeEditDialog';
+import { createRegistrationCode } from '@/lib/security-input';
 
 interface RegistrationCode {
   id: string;
@@ -146,12 +147,7 @@ export function RegistrationCodeManager() {
   };
 
   const generateCode = () => {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-    let result = '';
-    for (let i = 0; i < 8; i++) {
-      result += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    setNewCode(result);
+    setNewCode(createRegistrationCode());
   };
 
   const handleCreate = async () => {

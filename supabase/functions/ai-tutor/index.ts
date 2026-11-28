@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { parseConversation } from '../_shared/security-input.ts';
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -271,7 +272,9 @@ serve(async (req) => {
       );
     }
 
-    const { messages, context }: ChatRequest = await req.json();
+    const requestBody: ChatRequest = await req.json();
+    const context = requestBody.context;
+    const messages = parseConversation(requestBody.messages);
     if (!messages || !Array.isArray(messages) || messages.length === 0) {
       return new Response(
         JSON.stringify({ error: "Messages are required" }),

@@ -32,6 +32,7 @@ import {
   ChevronLeft,
 } from 'lucide-react';
 import { AppLayout } from '@/components/layout/AppLayout';
+import { sanitizeBriefing } from '@/lib/security-input';
 
 interface WorkOrder {
   id: string;
@@ -42,17 +43,6 @@ interface WorkOrder {
 }
 
 type Stage = 'configure' | 'preview' | 'published';
-
-// Server's narrow allowlist; we strip everything else client-side too.
-const ALLOWED_TAGS = new Set(['p', 'strong', 'em', 'h3', 'ul', 'li']);
-function sanitizeBriefing(html: string): string {
-  // Strip script/style fully, then tags not in allowlist (preserve their text content).
-  return html
-    .replace(/<\/?(script|style)[^>]*>[\s\S]*?<\/\1>/gi, '')
-    .replace(/<\/?([a-z][a-z0-9]*)\b[^>]*>/gi, (m, tag: string) =>
-      ALLOWED_TAGS.has(tag.toLowerCase()) ? m.replace(/\s+on\w+="[^"]*"/gi, '').replace(/\s+style="[^"]*"/gi, '') : ''
-    );
-}
 
 const MIN_BUNDLE = 2;
 const MAX_BUNDLE = 10;

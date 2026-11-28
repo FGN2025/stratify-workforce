@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { parseConversation } from '../_shared/security-input.ts';
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -50,7 +51,8 @@ serve(async (req) => {
       );
     }
 
-    const { messages }: { messages: ChatMessage[] } = await req.json();
+    const body = await req.json();
+    const messages = parseConversation(body.messages);
 
     if (!messages || !Array.isArray(messages) || messages.length === 0) {
       return new Response(

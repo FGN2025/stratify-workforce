@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
+import { isChallengeReference } from '../_shared/security-input.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -262,7 +263,7 @@ Deno.serve(async (req) => {
       delivery_id: mirrorDeliveryId,
     };
 
-    if (!user_email || !challenge_id) {
+    if (!user_email || !isChallengeReference(challenge_id)) {
       await writeMirror('failed', { http_status: 400 }, 'missing user_email or challenge_id');
       return new Response(JSON.stringify({ error: 'user_email and challenge_id are required' }), {
         status: 400,
@@ -293,13 +294,17 @@ Deno.serve(async (req) => {
 
     // 2. Find the work order linked to this challenge.
     // Prioritize fgn_origin_challenge_id (Play's canonical id), fall back to source_challenge_id.
-    const { data: workOrder, error: woError } = await supabase
+    const canonicalWorkOrder = await supabase
       .from('work_orders')
       .select('*')
-      .or(`fgn_origin_challenge_id.eq.${challenge_id},source_challenge_id.eq.${challenge_id}`)
-      .order('fgn_origin_challenge_id', { ascending: false, nullsFirst: false })
+      .eq('fgn_origin_challenge_id', challenge_id)
       .limit(1)
       .maybeSingle();
+    const fallbackWorkOrder = canonicalWorkOrder.data || canonicalWorkOrder.error
+      ? canonicalWorkOrder
+      : await supabase.from('work_orders').select('*')
+          .eq('source_challenge_id', challenge_id).limit(1).maybeSingle();
+    const { data: workOrder, error: woError } = fallbackWorkOrder;
 
     if (woError || !workOrder) {
       return new Response(
@@ -350,10 +355,10 @@ Deno.serve(async (req) => {
     const wasAlreadyCompleted = priorCompletion?.status === 'completed';
     const effectiveStatus = wasAlreadyCompleted ? 'completed' : completionStatus;
     const effectiveScore = wasAlreadyCompleted
-      ? Math.max(priorCompletion!.score ?? 0, score ?? 0)
+      ? Math.max(priorCompletion?.score ?? 0, score ?? 0)
       : (score ?? null);
     const effectiveXp = wasAlreadyCompleted
-      ? (priorCompletion!.xp_awarded ?? 0)
+      ? (priorCompletion?.xp_awarded ?? 0)
       : (isPass ? workOrder.xp_reward : 0);
 
     // Use completed_at from payload if provided, otherwise server time
@@ -566,7 +571,7 @@ Deno.serve(async (req) => {
           .from('skill_credentials')
           .select('id, title, external_reference_id, metadata, created_at')
           .eq('passport_id', passport.id)
-          .or(`external_reference_id.eq.${completionRefId},external_reference_id.eq.${challenge_id}`)
+      .in('external_reference_id', [completionRefId, challenge_id])
           .order('created_at', { ascending: true });
 
         // Prefer a row that is already (or can be) bound to this completion.id
@@ -808,8 +813,9 @@ Deno.serve(async (req) => {
       const completionRefId = `completion:${completion.id}`;
       const { data: persistedCred } = await supabase
         .from('skill_credentials')
-        .select('id')
-        .or(`external_reference_id.eq.${completionRefId},external_reference_id.eq.${challenge_id}`)
+        .select('id, skill_passport!inner(user_id)')
+        .eq('skill_passport.user_id', user.id)
+        .in('external_reference_id', [completionRefId, challenge_id])
         .order('created_at', { ascending: true })
         .limit(1)
         .maybeSingle();

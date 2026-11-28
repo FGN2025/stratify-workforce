@@ -33,6 +33,7 @@
  */
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { canPublishInTenant } from '../_shared/security-input.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -136,6 +137,13 @@ Deno.serve(async (req) => {
 
     const course = body.course;
     const options: PublishOptions = body.options ?? {};
+    const { data: publishingApp, error: bindingError } = await supabase
+      .from('authorized_apps').select('tenant_id')
+      .eq('app_slug', app.app_slug).eq('is_active', true).maybeSingle();
+    if (bindingError || !canPublishInTenant(publishingApp?.tenant_id, options.tenantId)) {
+      return jsonError(403, 'Publishing is restricted to the approved organization');
+    }
+    const publishingTenantId = publishingApp?.tenant_id;
     const warnings: CourseWarning[] = [];
 
     // 1. Resolve work_orders for every challenge module up-front.
@@ -189,7 +197,7 @@ Deno.serve(async (req) => {
         difficulty_level: options.difficultyLevel ?? 'intermediate',
         estimated_hours: options.estimatedHours ?? Math.max(1, challengeModules.length),
         is_published: options.isPublished ?? false,
-        tenant_id: options.tenantId ?? null,
+        tenant_id: publishingTenantId,
         xp_reward: challengeModules.length * 50,
       })
       .select('id')

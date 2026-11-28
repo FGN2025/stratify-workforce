@@ -470,7 +470,27 @@ Deno.serve(async (req) => {
       }
 
       if (resolvedUserId) {
-        const { data: readiness, error: readErr } = await supabase.rpc('calculate_readiness', { p_user_id: resolvedUserId, p_career_path_id: specificPath || null });
+        const bearer = req.headers.get('Authorization');
+        if (!bearer?.startsWith('Bearer ')) {
+          return new Response(JSON.stringify({ error: 'Authorization required' }), {
+            status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          });
+        }
+        const { data: session, error: sessionError } = await supabase.auth.getUser(bearer.slice(7));
+        if (sessionError || !session.user) {
+          return new Response(JSON.stringify({ error: 'Invalid token' }), {
+            status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          });
+        }
+        const caller = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY') ?? '', {
+          global: { headers: { Authorization: bearer } },
+        });
+        const { data: readiness, error: readErr } = await caller.rpc('calculate_readiness', { p_user_id: resolvedUserId, p_career_path_id: specificPath || null });
+        if (readErr) {
+          return new Response(JSON.stringify({ error: 'Forbidden' }), {
+            status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          });
+        }
         if (!readErr && readiness) {
           for (const row of readiness) {
             if (pathMap[row.career_path_id]) {
@@ -507,21 +527,15 @@ Deno.serve(async (req) => {
           status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
       }
-      if (authData.user.id !== targetUserId) {
-        const { data: pass } = await supabase
-          .from('skill_passport')
-          .select('is_public')
-          .eq('user_id', targetUserId)
-          .maybeSingle();
-        if (!pass?.is_public) {
-          return new Response(JSON.stringify({ error: 'Forbidden' }), {
-            status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          });
-        }
+      const caller = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY') ?? '', {
+        global: { headers: { Authorization: authHeaderReadiness } },
+      });
+      const { data: readiness, error: readErr } = await caller.rpc('calculate_readiness', { p_user_id: targetUserId, p_career_path_id: careerPathId });
+      if (readErr) {
+        return new Response(JSON.stringify({ error: 'Forbidden' }), {
+          status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
       }
-
-      const { data: readiness, error: readErr } = await supabase.rpc('calculate_readiness', { p_user_id: targetUserId, p_career_path_id: careerPathId });
-      if (readErr) throw readErr;
 
       const result = readiness?.[0];
       return new Response(
@@ -716,10 +730,11 @@ Deno.serve(async (req) => {
         const hashArray = Array.from(new Uint8Array(hashBuffer));
         const verificationHash = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 
+        if (!passport) throw new Error('Passport unavailable');
         const { data: credential, error: credError } = await supabase
           .from('skill_credentials')
           .insert({
-            passport_id: passport!.id,
+            passport_id: passport.id,
             title: credTypeData.display_name,
             credential_type: credTypeData.id ? 'skill_verification' : 'certification',
             issuer: app.app_slug,
@@ -739,7 +754,7 @@ Deno.serve(async (req) => {
             const { data: existingCredential } = await supabase
               .from('skill_credentials')
               .select('*')
-              .eq('passport_id', passport!.id)
+              .eq('passport_id', passport.id)
               .eq('external_reference_id', body.external_reference_id)
               .maybeSingle();
 
@@ -757,7 +772,7 @@ Deno.serve(async (req) => {
         }
 
         // Fire webhook asynchronously
-        dispatchWebhook(supabase, 'credential.issued', {
+        dispatchWebhook(supabase, app.app_slug, 'credential.issued', {
           credential_id: credential.id,
           user_id: targetUserId,
           credential_type_key: body.credential_type_key,
@@ -910,11 +925,12 @@ Deno.serve(async (req) => {
 // WEBHOOK DISPATCH HELPER
 // ==========================================
 
-async function dispatchWebhook(supabase: any, eventType: string, payload: Record<string, any>) {
+async function dispatchWebhook(supabase: any, issuerAppSlug: string, eventType: string, payload: Record<string, any>) {
   // Find all active subscriptions for this event type
   const { data: subs, error } = await supabase
     .from('webhook_subscriptions')
     .select('id, webhook_url, secret')
+    .eq('app_slug', issuerAppSlug)
     .filter('events', 'cs', `{${eventType}}`)
     .eq('is_active', true);
 
@@ -932,6 +948,7 @@ async function dispatchWebhook(supabase: any, eventType: string, payload: Record
 
       const resp = await fetch(sub.webhook_url, {
         method: 'POST',
+        redirect: 'error',
         headers: { 'Content-Type': 'application/json', 'X-Webhook-Signature': signature, 'X-Webhook-Event': eventType },
         body,
       });

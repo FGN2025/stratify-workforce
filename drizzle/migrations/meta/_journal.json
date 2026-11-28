@@ -99,6 +99,13 @@
       "when": 1795747634799,
       "tag": "0013_tighten_rls_select_policies_seven_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1795828396859,
+      "tag": "0014_selected_security_private_helpers_and_authority",
+      "breakpoints": true
     }
   ]
 }

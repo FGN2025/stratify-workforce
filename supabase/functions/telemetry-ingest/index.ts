@@ -98,6 +98,30 @@ Deno.serve(async (req) => {
       );
     }
 
+    // Read through the caller's access rules before any privileged writes.
+    if (payload.work_order_id) {
+      const { data: visibleWorkOrder, error: visibilityError } = await supabaseAuth
+        .from('work_orders').select('id').eq('id', payload.work_order_id)
+        .eq('is_active', true).maybeSingle();
+      if (visibilityError || !visibleWorkOrder) {
+        return new Response(JSON.stringify({ error: 'Work Order unavailable' }), {
+          status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+    }
+    // Bind completion to the caller's actual session and its original Work Order.
+    if (payload.action === 'complete' || payload.action === 'update') {
+      const { data: ownedSession } = await supabase
+        .from('telemetry_sessions').select('id, work_order_id, completed_at')
+        .eq('id', payload.session_id ?? '').eq('user_id', user.id).maybeSingle();
+      if (!ownedSession || (payload.work_order_id && ownedSession.work_order_id !== payload.work_order_id)) {
+        return new Response(JSON.stringify({ error: 'Session unavailable' }), {
+          status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      payload.work_order_id = ownedSession.work_order_id ?? undefined;
+    }
+
     let response: SessionResponse;
 
     switch (payload.action) {
@@ -206,6 +230,7 @@ Deno.serve(async (req) => {
         if (payload.work_order_id) {
           const result = await checkWorkOrderCompletion(
             supabase,
+            supabaseAuth,
             user.id,
             payload.work_order_id,
             payload.game_title,
@@ -317,6 +342,7 @@ async function upsertGameStats(
 // deno-lint-ignore no-explicit-any
 async function checkWorkOrderCompletion(
   supabase: any,
+  callerClient: ReturnType<typeof createClient>,
   userId: string,
   workOrderId: string,
   gameTitle: string,
@@ -324,10 +350,11 @@ async function checkWorkOrderCompletion(
   data: TelemetryPayload["data"]
 ): Promise<{ completed: boolean; xpAwarded: number }> {
   // Get work order with criteria
-  const { data: workOrder, error } = await supabase
+  const { data: workOrder, error } = await callerClient
     .from("work_orders")
     .select("*")
     .eq("id", workOrderId)
+    .eq('is_active', true)
     .single();
 
   if (error || !workOrder) {
@@ -376,14 +403,21 @@ async function checkWorkOrderCompletion(
   });
 
   // Award XP points
-  await supabase.from("user_points").insert({
+  const { error: rewardError } = await supabase.from("user_points").insert({
     user_id: userId,
     amount: xpReward,
     points_type: "xp",
     source_type: "work_order",
     source_id: workOrderId,
     description: `Completed: ${workOrder.title}`,
+    event_key: `work_order_xp:${workOrderId}`,
+    award_pathway: 'legacy_completion',
+    origin_site: 'academy',
   });
+  if (rewardError) {
+    if (rewardError.code === '23505') return { completed: true, xpAwarded: 0 };
+    throw new Error('Could not award Work Order reward');
+  }
 
   // Update game stats work order count
   await upsertGameStats(supabase, userId, gameTitle, {

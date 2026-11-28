@@ -13,3 +13,7 @@
 
 - studio.fgn.gg is the single authoring front door for challenges, Work Orders and Courses (industry app first, then destinations FGN.GG and/or Academy); Academy receives, reviews, publishes, curates and verifies. This removes duplicate creation tools and keeps one source of content.
 - Academy navigation is organized by operational hubs, while advanced registries and legacy mappings remain nested behind Marketplace, Integrations and Platform Settings. This keeps the sidebar task-oriented without removing governed fallback tools.
+- Private database RPCs authorize the authenticated subject or scoped administrator before calling service-only internal implementations; this preserves internal contracts without exposing private records.
+- Retry wakeups carry a random secret from the service-only dispatch record, including continuations; this preserves enqueue-driven processing without exposing queues to public API keys.
+- Credential issuance and app-authority changes require trusted server execution or platform-owner approval; developer app ownership never grants verification authority.
+- Shared input helpers validate conversational roles, challenge references, publishing scope, cryptographic invitation codes and briefing markup; focused tests prevent security rules diverging between callers.

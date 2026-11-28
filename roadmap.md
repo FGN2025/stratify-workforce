@@ -197,12 +197,14 @@ implementation of the Evidence + Skills model awaits an explicit build instructi
 - [ ] Messaging (20/day + 1 open per player, player replies from own email) and SEE result delivery — waiting for separate go-ahead and Darcy's /approvals wording sign-off
 
 ## Step 2 verification refresh (2026-11-28)
+- [x] Fixed and marked 29 selected deep-scan findings: protected private database helpers, removed email-only owner promotion and learner credential writes, guarded role/app authority, secured retries, retired BBW adapter, bound publishing scope, validated challenge lookups/tutor roles, sanitized briefing markup and secured generated codes
+- [ ] Three selected findings await confirmation before potentially disruptive changes: verified invitation acceptance, approved webhook destinations, and learner sign-in for external SCORM completion checks
 - [x] Rechecked existing 2a/2b controls in preview: exact copy toast, opaque link rotation, immediate revoked-link block, messaging reset and private cleanup
 - [x] Rechecked deployed private response: exact top-level allow-list, no-store, sharing-off 404; five populated-payload tests pass
 - [x] Main learner pages checked without failed data requests or page errors
 - [x] Temporary organization-only admin checked on Acme Broadband dashboard, setup and People; all eleven tightened tables return successful reads, with three platform-only tables empty
 - [ ] Organization-admin cold deep links redirect to Workspace before organization context resolves; warmed navigation works. Remaining organization management screens need stronger content-state verification
-- [x] Quick database and dependency scans rerun; deep scan started and awaits its completion notification
+- [x] Deep scan completed; selected-fix verification passed 12 input/privacy tests, 13 database grant assertions, live anonymous/cross-user refusals, admin/developer elevation checks, automatic retry wakeup, and learner/community-admin browser checks
 - [ ] Live Step 2 Share screenshots — blocked on Darcy publishing the new screens; live currently has no new switches
 - [ ] Exact prototype matching — blocked on screen 1 upload; artifact requires sign-in
 - [ ] Visitor-facing wording sign-off — Darcy's /approvals; messaging delivery remains unbuilt

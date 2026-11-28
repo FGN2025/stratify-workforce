@@ -16,6 +16,7 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 import { handleAchievementEarned, resolveSource } from '../_shared/learning-source/handlers.ts';
+import { hasDispatchCredential } from '../_shared/security-input.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -50,6 +51,17 @@ Deno.serve(async (req) => {
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
   const secret = Deno.env.get('PLAY_WEBHOOK_SECRET');
   const supabase = createClient(supabaseUrl, serviceKey);
+  // The enqueue trigger holds this secret in a service-only dispatch record.
+  // Public API keys are not authorization to drain private learner queues.
+  const dispatchKey = req.headers.get('x-internal-dispatch-key');
+  const { data: dispatchTarget, error: dispatchError } = await supabase
+    .from('internal_dispatch_targets').select('headers')
+    .eq('name', 'process-play-replay-queue').maybeSingle();
+  if (dispatchError || !hasDispatchCredential(dispatchKey, dispatchTarget?.headers?.['x-internal-dispatch-key'])) {
+    return new Response(JSON.stringify({ error: 'unauthorized' }), {
+      status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
   const startedAt = Date.now();
   const results: Array<Record<string, unknown>> = [];
   let drained = 0;
@@ -212,7 +224,7 @@ Deno.serve(async (req) => {
     // Hand the rest to a fresh invocation instead of waiting for a poll.
     const next = fetch(`${supabaseUrl}/functions/v1/process-play-replay-queue`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', apikey: Deno.env.get('SUPABASE_ANON_KEY') ?? '' },
+      headers: { 'Content-Type': 'application/json', 'x-internal-dispatch-key': dispatchKey ?? '' },
       body: JSON.stringify({ trigger: 'continuation' }),
     }).catch((err) => console.error('[process-play-replay-queue] continuation failed', err));
     // deno-lint-ignore no-explicit-any

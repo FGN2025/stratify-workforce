@@ -7137,6 +7137,89 @@ export type Database = {
         Args: { p_note?: string; p_redemption_id: string }
         Returns: string
       }
+      security_can_access_subject: {
+        Args: { p_subject: string }
+        Returns: boolean
+      }
+      security_can_access_tenant: {
+        Args: { p_tenant: string }
+        Returns: boolean
+      }
+      security_internal_calculate_readiness: {
+        Args: { p_career_path_id?: string; p_user_id: string }
+        Returns: {
+          career_path_id: string
+          matched_count: number
+          matched_labels: string[]
+          readiness_pct: number
+          total_count: number
+        }[]
+      }
+      security_internal_current_or_user_tenant: {
+        Args: { p_user?: string }
+        Returns: string
+      }
+      security_internal_current_tenant_id: {
+        Args: { p_user?: string }
+        Returns: string
+      }
+      security_internal_ensure_skill_passport: {
+        Args: { p_user_id: string }
+        Returns: string
+      }
+      security_internal_evidence_tenant_for_user: {
+        Args: { p_user: string }
+        Returns: string
+      }
+      security_internal_generate_app_api_key: {
+        Args: { p_app_id: string }
+        Returns: string
+      }
+      security_internal_get_accessible_tenants: {
+        Args: { p_user_id?: string }
+        Returns: string[]
+      }
+      security_internal_get_child_tenants: {
+        Args: { p_tenant_id: string }
+        Returns: string[]
+      }
+      security_internal_get_event_participants: {
+        Args: { p_event_id: string }
+        Returns: {
+          avatar_url: string
+          registered_at: string
+          user_id: string
+          username: string
+        }[]
+      }
+      security_internal_get_leaderboard_data:
+        | {
+            Args: never
+            Returns: {
+              avatar_url: string
+              employability_score: number
+              total_play_time_hours: number
+              total_xp: number
+              user_id: string
+              username: string
+            }[]
+          }
+        | {
+            Args: { _game_title?: string }
+            Returns: {
+              avatar_url: string
+              employability_score: number
+              total_play_time_hours: number
+              total_xp: number
+              user_id: string
+              username: string
+            }[]
+          }
+      security_internal_get_parent_tenants: {
+        Args: { p_tenant_id: string }
+        Returns: string[]
+      }
+      security_trusted_database_call: { Args: never; Returns: boolean }
       shadow_signal_strength_v2: {
         Args: { p_signal_id: string }
         Returns: Json
