@@ -18,11 +18,14 @@ export function PublicLayout({ children }: PublicLayoutProps) {
           </NavLink>
 
           <nav className="flex items-center gap-2" aria-label="Public navigation">
-            <Button variant="ghost" asChild>
-              <NavLink to="/learn">Courses</NavLink>
-            </Button>
-            <Button variant="ghost" asChild>
+            <Button variant="ghost" asChild className="px-2 sm:px-4">
               <NavLink to="/apps">Industries</NavLink>
+            </Button>
+            <Button variant="ghost" asChild className="px-2 sm:px-4">
+              <NavLink to="/learn">Skills Catalog</NavLink>
+            </Button>
+            <Button variant="ghost" asChild className="hidden px-2 sm:px-4 min-[420px]:inline-flex">
+              <NavLink to="/careers">Careers</NavLink>
             </Button>
             <Button variant="ghost" asChild className="hidden sm:inline-flex">
               <NavLink to="/auth">Sign in</NavLink>

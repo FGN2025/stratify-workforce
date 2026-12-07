@@ -9,16 +9,22 @@ import { useEnrollments } from '@/hooks/useEnrollment';
 import { useAuth } from '@/contexts/AuthContext';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
-import { BookOpen, GraduationCap, Sparkles, Truck } from 'lucide-react';
+import { BookOpen, GraduationCap, Sparkles, Target, Truck } from 'lucide-react';
+import { EventCard } from '@/components/marketplace/EventCard';
+import { useSkillsCatalog } from '@/hooks/useSkillsCatalog';
+import { getIconByKey } from '@/lib/sim-icons';
 import { ATS_RESOURCES } from '@/config/simResources';
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 export default function Learn() {
   const { user } = useAuth();
   const { data: courses, isLoading: coursesLoading } = useCourses();
   const { data: enrollments, isLoading: enrollmentsLoading } = useEnrollments();
 
+  const { sections, workOrderCount, courseCount, isLoading: catalogLoading } = useSkillsCatalog();
+
   const enrolledCourseIds = new Set(enrollments?.map((e) => e.course_id) || []);
-  const availableCourses = courses?.filter((c) => !enrolledCourseIds.has(c.id)) || [];
   const enrolledCourses = courses?.filter((c) => enrolledCourseIds.has(c.id)) || [];
 
   return (
@@ -47,41 +53,72 @@ export default function Learn() {
               )}
             </TabsList>
 
-            {/* Skills Catalog */}
-            <TabsContent value="catalog" className="space-y-6">
+            {/* Skills Catalog: every Work Order and Course, by Industry */}
+            <TabsContent value="catalog" className="space-y-8">
               <div className="flex items-center gap-2 text-muted-foreground">
                 <Sparkles className="h-5 w-5 text-primary" />
                 <span className="text-sm">
-                  {availableCourses.length} courses available
+                  {plural(workOrderCount, 'Work Order')} and {plural(courseCount, 'Course')} across{' '}
+                  {plural(sections.length, 'industry', 'industries')}
+                  {!user && ' — sign in to start one'}
                 </span>
               </div>
 
-              {coursesLoading ? (
+              {catalogLoading ? (
                 <div className="flex gap-4 overflow-hidden">
                   {[...Array(4)].map((_, i) => (
                     <Skeleton key={i} className="h-72 w-[85vw] sm:w-72 lg:w-80 shrink-0 rounded-lg" />
                   ))}
                 </div>
-              ) : availableCourses.length === 0 ? (
+              ) : sections.length === 0 ? (
                 <div className="text-center py-12">
                   <BookOpen className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                  <h3 className="text-lg font-semibold mb-2">No Courses Available</h3>
+                  <h3 className="text-lg font-semibold mb-2">Nothing in the catalog yet</h3>
                   <p className="text-muted-foreground">
                     Check back soon for new learning opportunities.
                   </p>
                 </div>
               ) : (
-                <HorizontalCarousel
-                  title="Available Courses"
-                  subtitle={`${availableCourses.length} courses to explore`}
-                  icon={<BookOpen className="h-5 w-5" />}
-                >
-                  {availableCourses.map((course) => (
-                    <div key={course.id} className="w-[85vw] sm:w-72 lg:w-80 shrink-0 snap-start">
-                      <CourseCard course={course} />
+                sections.map((section) => {
+                  const Icon = section.iconKey ? getIconByKey(section.iconKey) : Target;
+                  const icon = <Icon className="h-5 w-5" style={section.accentColor ? { color: section.accentColor } : undefined} />;
+                  return (
+                    <div key={section.key} className="space-y-6" data-testid={`catalog-section-${section.key}`}>
+                      {section.workOrders.length > 0 && (
+                        <HorizontalCarousel
+                          title={section.title}
+                          subtitle={plural(section.workOrders.length, 'Work Order')}
+                          icon={icon}
+                          gridOnDesktop
+                        >
+                          {section.workOrders.map((wo) => (
+                            <div key={wo.id} data-testid="catalog-work-order">
+                              <EventCard workOrder={wo} />
+                              {wo.courseTitles.length > 0 && (
+                                <p className="mt-2 text-xs text-muted-foreground">
+                                  Part of <span className="text-foreground">{wo.courseTitles.join(', ')}</span>
+                                </p>
+                              )}
+                            </div>
+                          ))}
+                        </HorizontalCarousel>
+                      )}
+                      {section.courses.length > 0 && (
+                        <HorizontalCarousel
+                          title={`${section.title} Courses`}
+                          subtitle={plural(section.courses.length, 'Course')}
+                          icon={<BookOpen className="h-5 w-5" />}
+                        >
+                          {section.courses.map((course) => (
+                            <div key={course.id} className="w-[85vw] sm:w-72 lg:w-80 shrink-0 snap-start">
+                              <CourseCard course={course} />
+                            </div>
+                          ))}
+                        </HorizontalCarousel>
+                      )}
                     </div>
-                  ))}
-                </HorizontalCarousel>
+                  );
+                })
               )}
             </TabsContent>
 

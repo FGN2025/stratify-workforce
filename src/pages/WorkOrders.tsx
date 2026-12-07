@@ -11,6 +11,7 @@ import { useUserRole } from '@/hooks/useUserRole';
 import { useWorkOrderCompletions } from '@/hooks/useWorkOrderCompletion';
 import { useSimCategories, resolveCategoryKey } from '@/hooks/useSimCategories';
 import { getIconByKey } from '@/lib/sim-icons';
+import { getFullGameName } from '@/lib/passport-sharing';
 import { ImportChallengeDialog, type MappedChallengeData } from '@/components/admin/ImportChallengeDialog';
 import { WorkOrderEditDialog } from '@/components/admin/WorkOrderEditDialog';
 import { SimCategoryEditDialog } from '@/components/admin/SimCategoryEditDialog';
@@ -242,6 +243,19 @@ const WorkOrders = () => {
                 </HorizontalCarousel>
               )}
             </div>
+          );
+        })}
+
+        {/* Simulators with no Industry yet still get their own row, so no Work Order is hidden. */}
+        {uncategorizedGameTitles.map((gt) => {
+          const items = filteredWorkOrders.filter((wo) => !wo.resolved_category && wo.game_title === gt);
+          if (items.length === 0 || activeFilter === `game:${gt}`) return null;
+          return (
+            <HorizontalCarousel key={`game-${gt}`} title={getFullGameName(gt) ?? gt} icon={<Target className="h-5 w-5" />} gridOnDesktop>
+              {items.map((wo) => (
+                <EventCard key={`game-${gt}-${wo.id}`} workOrder={wo} isCompleted={completedWorkOrderIds.has(wo.id)} community={resolveCommunity(wo.tenant_id)} />
+              ))}
+            </HorizontalCarousel>
           );
         })}
 

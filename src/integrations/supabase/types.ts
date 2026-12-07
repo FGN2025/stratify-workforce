@@ -6802,6 +6802,7 @@ export type Database = {
           module_id: string | null
           order_index: number | null
           title: string | null
+          work_order_id: string | null
           xp_reward: number | null
         }
         ComputedFields: never
@@ -6811,6 +6812,34 @@ export type Database = {
             columns: ["module_id"]
             isOneToOne: false
             referencedRelation: "modules"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lessons_work_order_id_fkey"
+            columns: ["work_order_id"]
+            isOneToOne: false
+            referencedRelation: "public_work_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lessons_work_order_id_fkey"
+            columns: ["work_order_id"]
+            isOneToOne: false
+            referencedRelation: "skill_signals_canonical"
+            referencedColumns: ["work_order_id"]
+          },
+          {
+            foreignKeyName: "lessons_work_order_id_fkey"
+            columns: ["work_order_id"]
+            isOneToOne: false
+            referencedRelation: "work_order_migration_readiness"
+            referencedColumns: ["work_order_id"]
+          },
+          {
+            foreignKeyName: "lessons_work_order_id_fkey"
+            columns: ["work_order_id"]
+            isOneToOne: false
+            referencedRelation: "work_orders"
             referencedColumns: ["id"]
           },
           {

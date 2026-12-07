@@ -1,4 +1,4 @@
-import { AppLayout } from '@/components/layout/AppLayout';
+import { AcademyLayout } from '@/components/layout/AcademyLayout';
 import { PageHero } from '@/components/marketplace/PageHero';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -106,8 +106,8 @@ export default function Careers() {
   const { data: requirements } = useRequirements();
 
   return (
-    <AppLayout>
-      <div className="space-y-10">
+    <AcademyLayout>
+      <div className={user ? 'space-y-10' : 'mx-auto w-full max-w-7xl space-y-10 px-4 py-6 sm:px-6 lg:px-8'}>
         <PageHero
           title="Career Pathways"
           subtitle="From simulation training to real-world apprenticeships. Your Skill Passport maps directly to industry career paths recognized by the U.S. Department of Labor."
@@ -305,7 +305,7 @@ export default function Careers() {
           })}
         </section>
       </div>
-    </AppLayout>
+    </AcademyLayout>
   );
 }
 

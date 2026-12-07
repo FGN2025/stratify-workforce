@@ -95,9 +95,7 @@ const App = () => (
               <Route path="/community/:slug" element={
                 <ProtectedRoute><CommunityProfile /></ProtectedRoute>
               } />
-              <Route path="/careers" element={
-                <ProtectedRoute><Careers /></ProtectedRoute>
-              } />
+              <Route path="/careers" element={<Careers />} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/eula" element={<Eula />} />
               <Route path="/verify" element={<VerifyCredential />} />

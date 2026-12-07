@@ -77,9 +77,9 @@ const navGroups = [
 const mainNavItems = navGroups.flatMap((g) => g.items);
 
 const publicNavItems = [
-  { title: 'Discover', url: '/', icon: LayoutDashboard },
-  { title: 'Learn', url: '/learn', icon: GraduationCap },
-  { title: 'Communities', url: '/communities', icon: Users },
+  { title: 'Industries', url: '/apps', icon: Target },
+  { title: 'Skills Catalog', url: '/learn', icon: GraduationCap },
+  { title: 'Careers', url: '/careers', icon: Target },
 ];
 
 type AdminTier = 'community' | 'platform';
