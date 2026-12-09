@@ -35,7 +35,7 @@ export function sanitizeSkillTags(
   try {
     re = new RegExp(pattern);
   } catch {
-    re = /^(fiber|osha|cdl|gaming|difficulty):[a-z0-9-]+$/;
+    re = /^(fiber|osha|cdl|gaming|heo|site|difficulty):[a-z0-9-]+$/;
   }
   const kept: string[] = [];
   const dropped: string[] = [];
