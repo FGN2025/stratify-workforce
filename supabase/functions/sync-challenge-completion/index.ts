@@ -100,9 +100,9 @@ function normalizePayload(raw: Record<string, unknown>): CompletionPayload {
   }
 
   // Skill-tag sanitization: only accept v1 namespaced tags
-  // (fiber|osha|cdl|gaming|difficulty):<slug>. Drops everything else so the
+  // (fiber|osha|cdl|gaming|heo|site|difficulty):<slug>. Drops everything else so the
   // direct-POST leg can't bypass the receiver's taxonomy guard.
-  const VALID = /^(fiber|osha|cdl|gaming|difficulty):[a-z0-9-]+$/;
+  const VALID = /^(fiber|osha|cdl|gaming|heo|site|difficulty):[a-z0-9-]+$/;
   const rawTags = Array.isArray(raw.skills_verified) ? (raw.skills_verified as unknown[]) : [];
   const cleanTags: string[] = [];
   const droppedTags: string[] = [];

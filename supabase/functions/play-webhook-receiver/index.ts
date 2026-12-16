@@ -51,7 +51,7 @@ function normalizeEvent(raw: string): string {
 // Skill-tag validation: keep only namespaced tags from the v1 taxonomy
 // (fiber|osha|cdl|gaming|difficulty):<slug>. Anything else is dropped so it
 // can't pollute the Skill Passport. Dropped tags are logged on the caller.
-const VALID_SKILL_TAG = /^(fiber|osha|cdl|gaming|difficulty):[a-z0-9-]+$/;
+const VALID_SKILL_TAG = /^(fiber|osha|cdl|gaming|heo|site|difficulty):[a-z0-9-]+$/;
 export function sanitizeSkillTags(tags: unknown): { kept: string[]; dropped: string[] } {
   if (!Array.isArray(tags)) return { kept: [], dropped: [] };
   const kept: string[] = [];

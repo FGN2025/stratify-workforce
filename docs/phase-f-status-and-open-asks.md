@@ -115,6 +115,32 @@ OSHA challenges don't have work orders in your prod feed — we seeded **4 stub 
 | `gaming:micro` | Micro / Execution |
 | `gaming:vod-review` | VOD Review & Adaptation |
 
+#### `heo:` — Heavy Equipment Operation (added with Play PR #14)
+
+| Tag | Label |
+|-----|-------|
+| `heo:earthmoving` | Earthmoving |
+| `heo:equipment-familiarity` | Equipment Familiarity |
+| `heo:contract-completion` | Contract Completion |
+| `heo:safe-driving` | Safe Driving |
+| `heo:road-construction` | Road Construction |
+| `heo:mobile-crane-operation` | Mobile Crane Operation |
+| `heo:concrete-placement` | Concrete Placement |
+| `heo:pre-operation-inspection` | Pre-Operation Inspection |
+| `heo:excavator-operation` | Excavator Operation |
+| `heo:wheel-loader-operation` | Wheel Loader Operation |
+| `heo:dozer-grade-control` | Dozer Grade Control |
+| `heo:rigging-fundamentals` | Rigging Fundamentals |
+
+#### `site:` — Construction Site Work (added with Play PR #14)
+
+| Tag | Label |
+|-----|-------|
+| `site:multi-phase-building` | Multi-Phase Building |
+| `site:trench-excavation` | Trench Excavation |
+| `site:demolition-debris` | Demolition & Debris |
+| `site:construction-sequencing` | Construction Sequencing |
+
 ### Difficulty (secondary metadata tag, always appended)
 
 `difficulty:beginner` | `difficulty:intermediate` | `difficulty:advanced` | `difficulty:expert` — mirrors `challenges.difficulty`.
